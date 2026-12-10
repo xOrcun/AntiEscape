@@ -55,7 +55,7 @@ Everything is **configurable**, **multi‑language (EN/TR)**, and integrates wit
 ### 🛡️ Security & Anti‑Alt
 - **Persistent IP history** — remembers every account seen on each IP, across restarts
 - **Alt detection** (`/control ip <player/ip>`) — list every account that has shared an IP
-- **Ban‑evasion alerts** — warns staff when a joining player shares an IP with a banned account
+- **Ban‑evasion alerts** — warns staff when a joining player shares an IP with a banned account; sees vanilla, **LiteBans** and **AdvancedBan** bans
 - **Real VPN / proxy detection** — via [ip‑api.com](https://ip-api.com/) or [proxycheck.io](https://proxycheck.io/), your choice ([privacy](#-ip-lookups--privacy))
 - **Country blocking** — allow‑list or block by country code
 - **Watch flags** (`/control flag`) — mark a suspicious player; staff are alerted when they rejoin

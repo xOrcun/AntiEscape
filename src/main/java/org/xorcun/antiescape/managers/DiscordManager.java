@@ -113,11 +113,10 @@ public class DiscordManager {
 
     // Kontrol bitirme webhook'u
     @SuppressWarnings("unchecked")
-    public void sendControlEnd(Player controller, Player target, boolean banned) {
+    public void sendControlEnd(String controllerName, Player target, boolean banned) {
         if (!webhookFileManager.isControlEnabled()) return;
 
         final String targetName = target.getName();
-        final String controllerName = controller.getName();
         final String subType = banned ? "ban" : "end";
 
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {

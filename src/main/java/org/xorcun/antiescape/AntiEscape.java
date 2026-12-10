@@ -22,6 +22,7 @@ import org.xorcun.antiescape.UpdateSystem.UpdateChecker;
 import org.xorcun.antiescape.commands.CommandManager;
 import org.xorcun.antiescape.listeners.ControlListener;
 import org.xorcun.antiescape.integrations.AntiCheatHookManager;
+import org.xorcun.antiescape.integrations.BanIntegration;
 import org.xorcun.antiescape.util.ConfigMigrator;
 import org.bukkit.command.SimpleCommandMap;
 import org.bukkit.command.PluginCommand;
@@ -50,6 +51,7 @@ public class AntiEscape extends JavaPlugin {
     private MStats mStats;
     private BungeeManager bungeeManager;
     private AntiCheatHookManager antiCheatHookManager;
+    private BanIntegration banIntegration;
 
     // --- GETTERS & SETTERS FOR MODULAR COMMANDS --- //
     public Location getControlArea() { return controlArea; }
@@ -72,6 +74,7 @@ public class AntiEscape extends JavaPlugin {
     public AdvancedControlManager getAdvancedControlManager() { return advancedControlManager; }
     public AdvancedSecurityManager getAdvancedSecurityManager() { return advancedSecurityManager; }
     public BungeeManager getBungeeManager() { return bungeeManager; }
+    public BanIntegration getBanIntegration() { return banIntegration; }
     // ---------------------------------------------- //
 
     public void reloadPluginSettings() {
@@ -85,6 +88,10 @@ public class AntiEscape extends JavaPlugin {
         if (antiCheatHookManager != null) {
             antiCheatHookManager.stop();
             antiCheatHookManager.start();
+        }
+        if (banIntegration != null) {
+            banIntegration.stop();
+            banIntegration.start();
         }
     }
 
@@ -163,6 +170,10 @@ public class AntiEscape extends JavaPlugin {
             Bukkit.getConsoleSender().sendMessage("§8[§eAntiEscape§8] §aPlaceholderAPI found, placeholders registered!");
         }
 
+        // LiteBans / AdvancedBan bans for ban-evasion checks (skipped when not installed)
+        banIntegration = new BanIntegration(this);
+        banIntegration.start();
+
         // Grim / Vulcan flag alerts (skipped for anti-cheats that aren't installed)
         antiCheatHookManager = new AntiCheatHookManager(this);
         antiCheatHookManager.start();
@@ -199,6 +210,9 @@ public class AntiEscape extends JavaPlugin {
     public void onDisable() {
         if (antiCheatHookManager != null) {
             antiCheatHookManager.stop();
+        }
+        if (banIntegration != null) {
+            banIntegration.stop();
         }
         if (mStats != null) {
             mStats.shutdown();

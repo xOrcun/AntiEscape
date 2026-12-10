@@ -12,6 +12,8 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.xorcun.antiescape.AntiEscape;
+import org.xorcun.antiescape.api.event.ControlEndEvent;
+import org.xorcun.antiescape.commands.subcommands.EndCommand;
 import org.xorcun.antiescape.storage.HistoryDatabase;
 import org.xorcun.antiescape.storage.HistoryEntry;
 
@@ -28,8 +30,6 @@ public class AdvancedControlManager {
     private final Map<UUID, Integer> escapeAttempts;
     private final Map<UUID, BukkitTask> warningTasks;
     private final Map<UUID, BukkitTask> autoReleaseTasks;
-    // Players being released by the time limit right now, so /control end can report TIME_LIMIT
-    private final Set<UUID> timeLimitReleases = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> controlCooldowns;
     private final Map<UUID, BossBar> bossBars;
     private final Map<UUID, BukkitTask> bossBarTasks;
@@ -702,29 +702,18 @@ public class AdvancedControlManager {
             public void run() {
                 if (autoReleaseEnabled) {
 
-                    ControlSession session = controlSessions.get(player.getUniqueId());
-                    if (session != null) {
+                    // Ends the control directly: works even if the controller is offline or on command cooldown
+                    if (controlSessions.containsKey(player.getUniqueId()) && player.isOnline()
+                            && plugin.getControlStatusMap().containsKey(player.getUniqueId())) {
+                        ControlSession session = controlSessions.get(player.getUniqueId());
                         Player controller = Bukkit.getPlayer(session.getController());
-                        if (controller != null && controller.isOnline()) {
-
-                            timeLimitReleases.add(player.getUniqueId());
-                            try {
-                                plugin.getServer().dispatchCommand(controller, "control end " + player.getName());
-                            } finally {
-                                timeLimitReleases.remove(player.getUniqueId());
-                            }
-                        }
+                        EndCommand.endControl(plugin, player, controller, false, ControlEndEvent.Reason.TIME_LIMIT);
                     }
                 }
             }
         }.runTaskLater(plugin, maxDuration * 20L);
         
         autoReleaseTasks.put(player.getUniqueId(), task);
-    }
-
-    /** True while the time limit is releasing this player (used for ControlEndEvent's reason). */
-    public boolean isTimeLimitRelease(UUID playerUUID) {
-        return timeLimitReleases.contains(playerUUID);
     }
 
     private void cancelTasks(UUID playerUUID) {

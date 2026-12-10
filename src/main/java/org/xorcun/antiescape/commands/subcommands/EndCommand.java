@@ -58,54 +58,60 @@ public EndCommand(AntiEscape plugin) {
             return;
         }
 
-        UUID staffId = plugin.getControllerMap().get(hedef.getUniqueId());
-        boolean timeLimit = plugin.getAdvancedControlManager().isTimeLimitRelease(hedef.getUniqueId());
         boolean banned = args.length == 3 && isArg(args[2], "ban");
+        endControl(plugin, hedef, player, banned,
+                banned ? ControlEndEvent.Reason.BANNED : ControlEndEvent.Reason.RELEASED);
+    }
+
+    /**
+     * Ends a player's control: bans or releases them, cleans up the session, logs it and fires
+     * ControlEndEvent. Used by /control end and by the time limit, so it never depends on the
+     * command cooldown or on the controlling staff member being online.
+     *
+     * @param staff who ended it; may be null (e.g. time limit while the controller is offline)
+     */
+    public static void endControl(AntiEscape plugin, Player hedef, Player staff, boolean banned,
+                                  ControlEndEvent.Reason reason) {
+        UUID targetUUID = hedef.getUniqueId();
+        UUID staffId = plugin.getControllerMap().get(targetUUID);
+        String staffName = staff != null ? staff.getName() : nameOf(staffId);
 
         if (banned) {
             String banDuration = plugin.getConfig().getString("advanced-security.auto-ban.normal-ban.duration", "1d");
             String banReason = plugin.getConfig().getString("advanced-security.auto-ban.normal-ban.reason", "Control violation");
-
             plugin.getAdvancedControlManager().autoBanPlayer(hedef, banReason, banDuration);
-            plugin.getBannedMap().put(hedef.getUniqueId(), true);
-
-            cleanControlState(hedef, player, true);
-
-            for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                onlinePlayer.sendMessage(plugin.getMessageFileManager().getLangMessage("control-finished-ban").replace("%player%", hedef.getName()));
-            }
-
-        } else {
-            cleanControlState(hedef, player, false);
-            
-            // Teleport handled gracefully if spawn not null
-            if (plugin.getControlReturnLocation() != null) {
-                hedef.teleport(plugin.getControlReturnLocation());
-            }
-
-            for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                onlinePlayer.sendMessage(plugin.getMessageFileManager().getLangMessage("control-finished-clean").replace("%player%", hedef.getName()));
-            }
+            plugin.getBannedMap().put(targetUUID, true);
         }
 
-        ControlEndEvent.Reason reason = banned ? ControlEndEvent.Reason.BANNED
-                : timeLimit ? ControlEndEvent.Reason.TIME_LIMIT : ControlEndEvent.Reason.RELEASED;
-        Bukkit.getPluginManager().callEvent(new ControlEndEvent(hedef, staffId, reason));
-    }
-
-    private void cleanControlState(Player hedef, Player player, boolean banned) {
-        UUID targetUUID = hedef.getUniqueId();
         plugin.getControlStatusMap().remove(targetUUID);
-        
         // Clean up all participants in this session
         plugin.getControlChatMap().values().removeIf(sessionHost -> sessionHost.equals(targetUUID));
 
         plugin.getAdvancedControlManager().endControlSession(hedef, banned);
-        plugin.getLogManager().logControlEnd(player, hedef, banned);
-        plugin.getDiscordManager().sendControlEnd(player, hedef, banned);
+        plugin.getLogManager().logControlEnd(staffName, hedef, banned);
+        plugin.getDiscordManager().sendControlEnd(staffName, hedef, banned);
 
         plugin.getControllerMap().remove(targetUUID);
-        player.sendMessage(plugin.getMessageFileManager().getLangMessage("control-chat-left"));
+        if (staff != null) {
+            staff.sendMessage(plugin.getMessageFileManager().getLangMessage("control-chat-left"));
+        }
+
+        if (!banned && plugin.getControlReturnLocation() != null) {
+            hedef.teleport(plugin.getControlReturnLocation());
+        }
+
+        String finished = banned ? "control-finished-ban" : "control-finished-clean";
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            onlinePlayer.sendMessage(plugin.getMessageFileManager().getLangMessage(finished).replace("%player%", hedef.getName()));
+        }
+
+        Bukkit.getPluginManager().callEvent(new ControlEndEvent(hedef, staffId, reason));
+    }
+
+    private static String nameOf(UUID playerId) {
+        if (playerId == null) return "Console";
+        String name = Bukkit.getOfflinePlayer(playerId).getName();
+        return name != null ? name : "Console";
     }
 
     @Override

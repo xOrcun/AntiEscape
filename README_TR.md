@@ -55,7 +55,7 @@ Her şey **yapılandırılabilir**, **çift dilli (TR/EN)** ve **Discord, Placeh
 ### 🛡️ Güvenlik & Anti‑Alt
 - **Kalıcı IP geçmişi** — her IP'de görülen tüm hesapları yeniden başlatmalar arasında hatırlar
 - **Alt hesap tespiti** (`/control ip <oyuncu/ip>`) — aynı IP'yi paylaşan tüm hesapları listeler
-- **Ban kaçırma uyarıları** — giren oyuncu yasaklı bir hesapla aynı IP'yi paylaşınca yetkilileri uyarır
+- **Ban kaçırma uyarıları** — giren oyuncu yasaklı bir hesapla aynı IP'yi paylaşınca yetkilileri uyarır; vanilla, **LiteBans** ve **AdvancedBan** banlarını görür
 - **Gerçek VPN / proxy tespiti** — [ip‑api.com](https://ip-api.com/) veya [proxycheck.io](https://proxycheck.io/), seçim senin (gizlilik notu aşağıda)
 - **Ülke engelleme** — ülke koduna göre izin listesi veya engelleme
 - **İzleme işaretleri** (`/control flag`) — şüpheli oyuncuyu işaretle; tekrar girince yetkililer uyarılır

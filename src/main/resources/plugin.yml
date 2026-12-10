@@ -5,7 +5,7 @@ api-version: '1.16'
 author: xOrcun
 website: orcunozturk.com
 description: Anti Escape, which allows players to be controlled by authorities
-softdepend: [PlaceholderAPI, GrimAC, Vulcan]
+softdepend: [PlaceholderAPI, GrimAC, Vulcan, LiteBans, AdvancedBan]
 # Downloaded by the server on first start (Spigot/Paper 1.16.5+); only used when storage.type is sqlite or mysql
 libraries:
   - org.xerial:sqlite-jdbc:${sqlite.version}

@@ -7,6 +7,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.xorcun.antiescape.AntiEscape;
+import org.xorcun.antiescape.integrations.BanIntegration;
 import org.xorcun.antiescape.api.event.PlayerFlaggedEvent;
 import org.xorcun.antiescape.util.DurationUtil;
 import org.json.simple.JSONObject;
@@ -22,11 +23,13 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class AdvancedSecurityManager {
@@ -49,6 +52,7 @@ public class AdvancedSecurityManager {
     // Persistent IP history (survives restarts) — powers /control alts and ban-evasion detection
     private final Map<String, Set<String>> ipHistory;      // real IP -> player names ever seen on it
     private final Map<String, String> playerLastIp;        // lowercase name -> last known IP
+    private final Map<String, UUID> playerUuids = new ConcurrentHashMap<>(); // lowercase name -> UUID (for LiteBans)
     private File ipHistoryFile;
     private FileConfiguration ipHistoryConfig;
     
@@ -205,7 +209,7 @@ public class AdvancedSecurityManager {
 
         // Ban-evasion check runs against PRIOR history, before this join is recorded
         checkBanEvasion(player, ipAddress);
-        recordIpHistory(playerName, ipAddress);
+        recordIpHistory(playerName, player.getUniqueId(), ipAddress);
         checkFlagged(player);
 
         if (isWhitelisted(playerName)) {
@@ -868,6 +872,17 @@ public class AdvancedSecurityManager {
             }
         }
 
+        ConfigurationSection uuidsSection = ipHistoryConfig.getConfigurationSection("uuids");
+        if (uuidsSection != null) {
+            for (String name : uuidsSection.getKeys(false)) {
+                try {
+                    playerUuids.put(name.toLowerCase(), UUID.fromString(uuidsSection.getString(name, "")));
+                } catch (IllegalArgumentException ignored) {
+                    // skip a hand-edited or corrupt entry
+                }
+            }
+        }
+
         ConfigurationSection playersSection = ipHistoryConfig.getConfigurationSection("players");
         if (playersSection != null) {
             for (String name : playersSection.getKeys(false)) {
@@ -878,7 +893,7 @@ public class AdvancedSecurityManager {
         plugin.debug("IP history loaded: " + ipHistory.size() + " addresses");
     }
 
-    private void recordIpHistory(String playerName, String ipAddress) {
+    private void recordIpHistory(String playerName, UUID playerId, String ipAddress) {
         if (ipHistoryConfig == null || ipAddress == null || isLocalAddress(ipAddress)) return;
 
         Set<String> names = ipHistory.computeIfAbsent(ipAddress, k -> new LinkedHashSet<>());
@@ -890,6 +905,8 @@ public class AdvancedSecurityManager {
         ipHistoryConfig.set("ips." + key + ".ip", ipAddress);
         ipHistoryConfig.set("ips." + key + ".players", new ArrayList<>(names));
         ipHistoryConfig.set("players." + playerName.toLowerCase(), ipAddress);
+        playerUuids.put(playerName.toLowerCase(), playerId);
+        ipHistoryConfig.set("uuids." + playerName.toLowerCase(), playerId.toString());
 
         saveIpHistory();
     }
@@ -909,26 +926,52 @@ public class AdvancedSecurityManager {
         return ip.replaceAll("[^a-zA-Z0-9]", "_");
     }
 
+    // Most accounts on one IP to ask ban plugins about (shared IPs such as schools can have many)
+    private static final int MAX_BAN_LOOKUPS = 25;
+
     private void checkBanEvasion(Player player, String ipAddress) {
         if (!plugin.getConfig().getBoolean("advanced-security.ban-evasion.enabled", true)) return;
 
         Set<String> names = ipHistory.get(ipAddress);
         if (names == null || names.isEmpty()) return;
 
+        String playerName = player.getName();
         List<String> bannedNames = new ArrayList<>();
+        Map<String, UUID> toLookUp = new LinkedHashMap<>();
         for (String name : names) {
-            if (name.equalsIgnoreCase(player.getName())) continue;
+            if (name.equalsIgnoreCase(playerName)) continue;
             if (Bukkit.getBanList(BanList.Type.NAME).isBanned(name)) {
                 bannedNames.add(name);
+            } else if (toLookUp.size() < MAX_BAN_LOOKUPS) {
+                toLookUp.put(name, playerUuids.get(name.toLowerCase()));
             }
         }
 
+        BanIntegration bans = plugin.getBanIntegration();
+        if (bans == null || !bans.hasCheckers() || toLookUp.isEmpty()) {
+            reportBanEvasion(playerName, bannedNames);
+            return;
+        }
+
+        // LiteBans/AdvancedBan query their databases, which must not happen on the main thread
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            List<String> external = bans.findBanned(toLookUp);
+            if (!plugin.isEnabled()) return;
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                List<String> all = new ArrayList<>(bannedNames);
+                all.addAll(external);
+                reportBanEvasion(playerName, all);
+            });
+        });
+    }
+
+    private void reportBanEvasion(String playerName, List<String> bannedNames) {
         if (bannedNames.isEmpty()) return;
 
-        plugin.debug("Ban evasion suspected: " + player.getName() + " shares IP with banned account(s): " + bannedNames);
+        plugin.debug("Ban evasion suspected: " + playerName + " shares IP with banned account(s): " + bannedNames);
 
         String message = plugin.getMessageFileManager().getLangMessageNoPrefix("security-ban-evasion")
-                .replace("%player%", player.getName())
+                .replace("%player%", playerName)
                 .replace("%banned%", String.join(", ", bannedNames));
 
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {

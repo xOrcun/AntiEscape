@@ -165,12 +165,12 @@ public class LogManager {
         });
     }
 
-    public void logControlEnd(Player controller, Player target, boolean banned) {
+    public void logControlEnd(String controllerName, Player target, boolean banned) {
         if (!isLoggingEnabled() || !isLogTypeEnabled("control")) return;
         logExecutor.submit(() -> {
             String action = banned ? "banned" : "released";
             String message = String.format("[CONTROL] %s %s %s", 
-                controller.getName(), 
+                controllerName,
                 action, 
                 target.getName());
             writeLogInternal("control", message);
