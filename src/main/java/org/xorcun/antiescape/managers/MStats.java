@@ -77,13 +77,20 @@ public class MStats {
     private void submitData() {
         try {
             // Bukkit API values are read on the main thread; the HTTP request stays on this thread.
-            Callable<Integer> playerCount = () -> Bukkit.getOnlinePlayers().size();
-            Future<Integer> players = Bukkit.getScheduler().callSyncMethod(plugin, playerCount);
+            // Folia has no main thread; its online player list is safe to read from here
+            int playerCount;
+            if (org.xorcun.antiescape.util.Scheduler.isFolia()) {
+                playerCount = Bukkit.getOnlinePlayers().size();
+            } else {
+                Callable<Integer> count = () -> Bukkit.getOnlinePlayers().size();
+                Future<Integer> players = Bukkit.getScheduler().callSyncMethod(plugin, count);
+                playerCount = players.get(30, TimeUnit.SECONDS);
+            }
 
             JSONObject json = new JSONObject();
             json.put("plugin_id", PLUGIN_ID);
             json.put("server_hash", serverId);
-            json.put("players_count", players.get(30, TimeUnit.SECONDS));
+            json.put("players_count", playerCount);
             json.put("version", plugin.getDescription().getVersion());
             json.put("mc_version", Bukkit.getBukkitVersion().split("-")[0]);
             json.put("software_name", Bukkit.getName());

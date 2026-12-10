@@ -31,3 +31,34 @@ jobs:
           name: AntiEscape-${{ github.sha }}
           path: target/AntiEscape-*.jar
           if-no-files-found: error
+
+  # Starts real servers with the built JAR and fails if AntiEscape doesn't enable/disable cleanly.
+  # Only checks startup and shutdown; gameplay still needs a test with players.
+  smoke-test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: paper, version: "1.16.5", java: "11" } # oldest supported
+          - { project: paper, version: "1.21.11", java: "21" }
+          - { project: paper, version: "26.4", java: "25" } # newest
+          - { project: folia, version: "26.3", java: "25" }
+    name: smoke-test (${{ matrix.project }} ${{ matrix.version }})
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: AntiEscape-${{ github.sha }}
+          path: plugin
+
+      - name: Start and stop ${{ matrix.project }} ${{ matrix.version }}
+        run: bash .github/scripts/smoke-test.sh "${{ matrix.project }}" "${{ matrix.version }}" "$(ls plugin/AntiEscape-*.jar | head -1)"

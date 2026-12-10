@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.commands.subcommands;
 
+import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.xorcun.antiescape.AntiEscape;
@@ -98,7 +99,7 @@ public class TakeCommand extends SubCommand {
         plugin.getDiscordManager().sendControlStart(player, hedef);
 
         plugin.debug("Control started for: " + hedef.getName());
-        hedef.teleport(plugin.getControlArea());
+        Scheduler.teleport(hedef, plugin.getControlArea());
 
         if (plugin.getConfig().getBoolean("advanced-control.broadcast-take", true)) {
             for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {

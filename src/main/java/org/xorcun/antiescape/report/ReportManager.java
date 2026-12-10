@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.report;
 
+import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
@@ -19,7 +20,6 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
-import org.bukkit.scheduler.BukkitTask;
 import org.xorcun.antiescape.AntiEscape;
 import org.xorcun.antiescape.api.event.ControlEndEvent;
 import org.xorcun.antiescape.api.event.PlayerReportEvent;
@@ -48,7 +48,7 @@ public class ReportManager implements Listener, TabExecutor {
     private final ReportQueue queue = new ReportQueue();
     private final Map<UUID, Long> lastReport = new HashMap<>();
     private final File file;
-    private BukkitTask expireTask;
+    private Scheduler.Task expireTask;
 
     public ReportManager(AntiEscape plugin) {
         this.plugin = plugin;
@@ -59,7 +59,7 @@ public class ReportManager implements Listener, TabExecutor {
         load();
         expire();
         // Check for old reports every 10 minutes
-        expireTask = Bukkit.getScheduler().runTaskTimer(plugin, this::expire, 12000L, 12000L);
+        expireTask = Scheduler.runGlobalTimer(this::expire, 12000L, 12000L);
     }
 
     public void stop() {
@@ -74,14 +74,14 @@ public class ReportManager implements Listener, TabExecutor {
         return plugin.getConfig().getBoolean("reports.enabled", true);
     }
 
-    public int getOpenReportCount() {
+    public synchronized int getOpenReportCount() {
         return queue.size();
     }
 
     // ---------------------------------------------------------------- /report
 
     @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+    public synchronized boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player)) {
             sender.sendMessage("§8[§eAntiEscape§8] §cThis command can only be used by players.");
             return true;
@@ -165,7 +165,7 @@ public class ReportManager implements Listener, TabExecutor {
     // ---------------------------------------------------------------- queue GUI
 
     /** Opens the report queue for a staff member, at the given page (0-based). */
-    public void openQueue(Player staff, int page) {
+    public synchronized void openQueue(Player staff, int page) {
         expire();
         List<ReportQueue.Report> reports = queue.sorted();
         int pages = Math.max(1, (reports.size() + PAGE_SIZE - 1) / PAGE_SIZE);
@@ -251,7 +251,7 @@ public class ReportManager implements Listener, TabExecutor {
     }
 
     @EventHandler
-    public void onClick(InventoryClickEvent event) {
+    public synchronized void onClick(InventoryClickEvent event) {
         if (!(event.getInventory().getHolder() instanceof QueueHolder)) return;
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player)) return;
@@ -296,7 +296,7 @@ public class ReportManager implements Listener, TabExecutor {
         }
         staff.closeInventory();
         if (event.isRightClick()) {
-            staff.teleport(target);
+            Scheduler.teleport(staff, target.getLocation());
         } else {
             staff.performCommand("control take " + target.getName());
         }
@@ -310,7 +310,7 @@ public class ReportManager implements Listener, TabExecutor {
     // ---------------------------------------------------------------- automatic closing
 
     @EventHandler(priority = EventPriority.MONITOR)
-    public void onControlEnd(ControlEndEvent event) {
+    public synchronized void onControlEnd(ControlEndEvent event) {
         if (!plugin.getConfig().getBoolean("reports.auto-resolve-on-control", true)) return;
         if (queue.resolve(event.getTarget().getUniqueId()) != null) {
             plugin.debug("Closed reports on " + event.getTarget().getName() + " after control (" + event.getReason() + ")");
@@ -323,14 +323,14 @@ public class ReportManager implements Listener, TabExecutor {
         lastReport.remove(event.getPlayer().getUniqueId());
     }
 
-    private void expire() {
+    private synchronized void expire() {
         long maxAge = plugin.getConfig().getInt("reports.expire-hours", 24) * 3600_000L;
         if (queue.expire(System.currentTimeMillis(), maxAge) > 0) save();
     }
 
     // ---------------------------------------------------------------- storage
 
-    private void load() {
+    private synchronized void load() {
         queue.clear();
         if (!file.exists()) return;
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
@@ -358,7 +358,7 @@ public class ReportManager implements Listener, TabExecutor {
         }
     }
 
-    private void save() {
+    private synchronized void save() {
         YamlConfiguration yaml = new YamlConfiguration();
         for (ReportQueue.Report report : queue.sorted()) {
             String path = "reports." + report.targetId;

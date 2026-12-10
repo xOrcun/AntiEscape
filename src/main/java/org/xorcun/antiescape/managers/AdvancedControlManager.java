@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.managers;
 
+import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
@@ -9,8 +10,6 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitTask;
 import org.xorcun.antiescape.AntiEscape;
 import org.xorcun.antiescape.api.event.ControlEndEvent;
 import org.xorcun.antiescape.commands.subcommands.EndCommand;
@@ -28,11 +27,11 @@ public class AdvancedControlManager {
     private final Map<String, List<ControlHistory>> controlHistory; // String olarak oyuncu adı
     private final Map<UUID, List<String>> playerNotes;
     private final Map<UUID, Integer> escapeAttempts;
-    private final Map<UUID, BukkitTask> warningTasks;
-    private final Map<UUID, BukkitTask> autoReleaseTasks;
+    private final Map<UUID, Scheduler.Task> warningTasks;
+    private final Map<UUID, Scheduler.Task> autoReleaseTasks;
     private final Map<UUID, Long> controlCooldowns;
     private final Map<UUID, BossBar> bossBars;
-    private final Map<UUID, BukkitTask> bossBarTasks;
+    private final Map<UUID, Scheduler.Task> bossBarTasks;
     
     private File historyFile;
     private FileConfiguration historyConfig;
@@ -69,15 +68,15 @@ public class AdvancedControlManager {
 
     public AdvancedControlManager(AntiEscape plugin) {
         this.plugin = plugin;
-        this.controlSessions = new HashMap<>();
-        this.controlHistory = new HashMap<>();
-        this.playerNotes = new HashMap<>();
-        this.escapeAttempts = new HashMap<>();
-        this.warningTasks = new HashMap<>();
-        this.autoReleaseTasks = new HashMap<>();
-        this.controlCooldowns = new HashMap<>();
-        this.bossBars = new HashMap<>();
-        this.bossBarTasks = new HashMap<>();
+        this.controlSessions = new java.util.concurrent.ConcurrentHashMap<>();
+        this.controlHistory = new java.util.concurrent.ConcurrentHashMap<>();
+        this.playerNotes = new java.util.concurrent.ConcurrentHashMap<>();
+        this.escapeAttempts = new java.util.concurrent.ConcurrentHashMap<>();
+        this.warningTasks = new java.util.concurrent.ConcurrentHashMap<>();
+        this.autoReleaseTasks = new java.util.concurrent.ConcurrentHashMap<>();
+        this.controlCooldowns = new java.util.concurrent.ConcurrentHashMap<>();
+        this.bossBars = new java.util.concurrent.ConcurrentHashMap<>();
+        this.bossBarTasks = new java.util.concurrent.ConcurrentHashMap<>();
         this.dateFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm");
 
         initializeHistoryFile();
@@ -295,7 +294,7 @@ public class AdvancedControlManager {
     // where scheduling a task throws IllegalPluginAccessException.
     private void saveAsync(Runnable task) {
         if (plugin.isEnabled()) {
-            plugin.getServer().getScheduler().runTaskAsynchronously(plugin, task);
+            Scheduler.runAsync(task);
         } else {
             task.run();
         }
@@ -396,7 +395,7 @@ public class AdvancedControlManager {
             }
         }
 
-        applyFreezeEffects(target);
+        Scheduler.onEntity(target, () -> applyFreezeEffects(target));
 
         showNotifications(target, "control-start", controller.getName());
         showNotifications(controller, "control-start-controller", target.getName());
@@ -683,12 +682,8 @@ public class AdvancedControlManager {
 
     private void startWarningTask(Player player) {
         if (warningTime > 0 && warningTime < maxDuration) {
-            BukkitTask task = new BukkitRunnable() {
-                @Override
-                public void run() {
-                    showNotifications(player, "control-warning", "");
-                }
-            }.runTaskLater(plugin, (maxDuration - warningTime) * 20L);
+            Scheduler.Task task = Scheduler.runForEntityLater(player,
+                    () -> showNotifications(player, "control-warning", ""), (maxDuration - warningTime) * 20L);
             
             warningTasks.put(player.getUniqueId(), task);
         }
@@ -697,9 +692,7 @@ public class AdvancedControlManager {
     private void startAutoReleaseTask(Player player) {
         int maxDuration = plugin.getConfig().getInt("advanced-control.time-limits.max-duration", 3600);
         
-        BukkitTask task = new BukkitRunnable() {
-            @Override
-            public void run() {
+        Scheduler.Task task = Scheduler.runForEntityLater(player, () -> {
                 if (autoReleaseEnabled) {
 
                     // Ends the control directly: works even if the controller is offline or on command cooldown
@@ -710,24 +703,23 @@ public class AdvancedControlManager {
                         EndCommand.endControl(plugin, player, controller, false, ControlEndEvent.Reason.TIME_LIMIT);
                     }
                 }
-            }
-        }.runTaskLater(plugin, maxDuration * 20L);
+        }, maxDuration * 20L);
         
         autoReleaseTasks.put(player.getUniqueId(), task);
     }
 
     private void cancelTasks(UUID playerUUID) {
-        BukkitTask warningTask = warningTasks.remove(playerUUID);
+        Scheduler.Task warningTask = warningTasks.remove(playerUUID);
         if (warningTask != null) {
             warningTask.cancel();
         }
 
-        BukkitTask autoReleaseTask = autoReleaseTasks.remove(playerUUID);
+        Scheduler.Task autoReleaseTask = autoReleaseTasks.remove(playerUUID);
         if (autoReleaseTask != null) {
             autoReleaseTask.cancel();
         }
 
-        BukkitTask bossBarTask = bossBarTasks.remove(playerUUID);
+        Scheduler.Task bossBarTask = bossBarTasks.remove(playerUUID);
         if (bossBarTask != null) {
             bossBarTask.cancel();
         }
@@ -739,7 +731,7 @@ public class AdvancedControlManager {
 
         Player player = Bukkit.getPlayer(playerUUID);
         if (player != null) {
-            removeFreezeEffects(player);
+            Scheduler.onEntity(player, () -> removeFreezeEffects(player));
         }
     }
 
@@ -795,22 +787,21 @@ public class AdvancedControlManager {
         bar.setProgress(1.0);
         bossBars.put(player.getUniqueId(), bar);
 
-        BukkitTask task = new BukkitRunnable() {
-            @Override
-            public void run() {
+        final Scheduler.Task[] self = new Scheduler.Task[1];
+        Scheduler.Task task = Scheduler.runForEntityTimer(player, () -> {
                 long elapsed = System.currentTimeMillis() - startTime;
                 long remaining = totalMillis - elapsed;
                 if (remaining <= 0 || !bossBars.containsKey(player.getUniqueId())) {
                     bar.setProgress(0.0);
-                    cancel();
+                    if (self[0] != null) self[0].cancel();
                     return;
                 }
                 double progress = Math.max(0.0, Math.min(1.0, (double) remaining / totalMillis));
                 bar.setProgress(progress);
                 bar.setTitle(plugin.getMessageFileManager().getLangMessageNoPrefix("control-bossbar")
                         .replace("%time%", plugin.formatDuration(remaining)));
-            }
-        }.runTaskTimer(plugin, 20L, 20L);
+        }, 20L, 20L);
+        self[0] = task;
 
         bossBarTasks.put(player.getUniqueId(), task);
     }
@@ -932,12 +923,15 @@ public class AdvancedControlManager {
             }
             
             plugin.debug("Executing ban command: " + banCommand);
-            try {
-                plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(), banCommand);
-                plugin.debug("Auto ban: " + player.getName() + " - Reason: " + reason + " - Duration: " + duration);
-            } catch (Exception e) {
-                plugin.debug("Error executing ban command: " + e.getMessage());
-            }
+            final String command = banCommand;
+            Scheduler.onGlobal(() -> {
+                try {
+                    plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(), command);
+                    plugin.debug("Auto ban: " + player.getName() + " - Reason: " + reason + " - Duration: " + duration);
+                } catch (Exception e) {
+                    plugin.debug("Error executing ban command: " + e.getMessage());
+                }
+            });
         }
     }
 
@@ -948,13 +942,13 @@ public class AdvancedControlManager {
 
         
 
-        for (BukkitTask task : warningTasks.values()) {
+        for (Scheduler.Task task : warningTasks.values()) {
             task.cancel();
         }
-        for (BukkitTask task : autoReleaseTasks.values()) {
+        for (Scheduler.Task task : autoReleaseTasks.values()) {
             task.cancel();
         }
-        for (BukkitTask task : bossBarTasks.values()) {
+        for (Scheduler.Task task : bossBarTasks.values()) {
             task.cancel();
         }
         for (BossBar bar : bossBars.values()) {

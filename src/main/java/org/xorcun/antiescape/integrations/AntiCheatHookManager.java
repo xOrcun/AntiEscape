@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.integrations;
 
+import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
@@ -114,10 +115,11 @@ public class AntiCheatHookManager implements Listener {
                 provider.displayName, flag.check, System.currentTimeMillis());
         if (alert == null) return;
 
-        if (Bukkit.isPrimaryThread()) {
+        if (!Scheduler.isFolia() && Bukkit.isPrimaryThread()) {
             handleAlert(alert);
         } else {
-            Bukkit.getScheduler().runTask(plugin, () -> handleAlert(alert));
+            Player target = Bukkit.getPlayer(alert.playerId);
+            if (target != null) Scheduler.runForEntity(target, () -> handleAlert(alert));
         }
     }
 

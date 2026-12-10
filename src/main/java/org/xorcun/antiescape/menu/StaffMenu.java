@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.menu;
 
+import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -275,7 +276,7 @@ public class StaffMenu implements Listener {
                 break;
             case RIGHT:
                 staff.closeInventory();
-                staff.teleport(target);
+                Scheduler.teleport(staff, target.getLocation());
                 break;
             case LEFT:
                 staff.closeInventory();

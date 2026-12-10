@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.commands.subcommands;
 
+import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.xorcun.antiescape.AntiEscape;
@@ -97,7 +98,7 @@ public EndCommand(AntiEscape plugin) {
         }
 
         if (!banned && plugin.getControlReturnLocation() != null) {
-            hedef.teleport(plugin.getControlReturnLocation());
+            Scheduler.teleport(hedef, plugin.getControlReturnLocation());
         }
 
         String finished = banned ? "control-finished-ban" : "control-finished-clean";

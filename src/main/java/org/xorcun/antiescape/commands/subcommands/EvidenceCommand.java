@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.commands.subcommands;
 
+import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -61,7 +62,7 @@ public class EvidenceCommand extends SubCommand {
         String snapshot = buildSnapshot(target, player.getName());
         String fileName = target.getName() + "-" + fileFormat.format(new Date()) + ".txt";
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Scheduler.runAsync(() -> {
             File dir = new File(plugin.getDataFolder(), "evidence");
             if (!dir.exists()) dir.mkdirs();
             File file = new File(dir, fileName);

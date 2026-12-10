@@ -9,7 +9,7 @@ Freeze suspects, interrogate them in an isolated chat, inspect their inventory, 
 [![Release](https://img.shields.io/github/v/release/xOrcun/AntiEscape?style=flat-square)](https://github.com/xOrcun/AntiEscape/releases)
 [![License](https://img.shields.io/github/license/xOrcun/AntiEscape?style=flat-square)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/xOrcun/AntiEscape?style=flat-square)](https://github.com/xOrcun/AntiEscape/stargazers)
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.16%2B-brightgreen?style=flat-square)](https://www.spigotmc.org/)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.16.5%E2%80%9326.x-brightgreen?style=flat-square)](https://www.spigotmc.org/) [![Folia](https://img.shields.io/badge/Folia-supported-blue?style=flat-square)](https://papermc.io/software/folia)
 [![Discord](https://img.shields.io/badge/Discord-Join-7289DA?style=flat-square&logo=discord&logoColor=white)](https://orcunozturk.com/discord)
 
 **🌍 Language:** **English** · [Türkçe](README_TR.md)
@@ -87,7 +87,7 @@ Everything is **configurable**, **multi‑language (EN/TR)**, and integrates wit
 ## 🚀 Quick Start
 
 **Requirements**
-- Spigot / Paper / Bukkit **1.16+**
+- Spigot / Paper **1.16.5 – 26.x**, and **Folia** (every build is started on Paper 1.16.5, 1.21.11, 26.4 and Folia 26.3 in CI)
 - **Java 8+**
 - *Optional:* PlaceholderAPI, a ban plugin (for custom `tempban` commands), MySQL (for networks)
 

@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.client;
 
+import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
@@ -123,7 +124,7 @@ public class ClientInfoManager implements Listener, PluginMessageListener {
     private void scheduleCheck(Player player, long delayTicks) {
         if (!alertOnJoin || (suspiciousBrands.isEmpty() && suspiciousChannels.isEmpty())) return;
         UUID id = player.getUniqueId();
-        Bukkit.getScheduler().runTaskLater(plugin, () -> check(id), delayTicks);
+        Scheduler.runForEntityLater(player, () -> check(id), delayTicks);
     }
 
     private void check(UUID id) {

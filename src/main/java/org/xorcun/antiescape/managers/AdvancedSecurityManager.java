@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.managers;
 
+import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.BanList;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
@@ -165,7 +166,7 @@ public class AdvancedSecurityManager {
     // save during shutdown, where scheduling a task throws IllegalPluginAccessException.
     private void saveAsync(Runnable task) {
         if (plugin.isEnabled()) {
-            plugin.getServer().getScheduler().runTaskAsynchronously(plugin, task);
+            Scheduler.runAsync(task);
         } else {
             task.run();
         }
@@ -262,7 +263,7 @@ public class AdvancedSecurityManager {
         final String configKey = "advanced-security.suspicious-activity.rapid-" + actionType;
         if (!plugin.getConfig().getBoolean(configKey, true)) return;
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Scheduler.runAsync(() -> {
             long currentTime = System.currentTimeMillis();
             
             List<Long> actions = playerActions.computeIfAbsent(playerName, k -> new ArrayList<>());
@@ -273,7 +274,7 @@ public class AdvancedSecurityManager {
                 
                 if (actions.size() >= suspiciousActivityThreshold) {
                     final int finalSize = actions.size();
-                    Bukkit.getScheduler().runTask(plugin, () -> handleSuspiciousActivity(player, actionType, finalSize));
+                    Scheduler.runForEntity(player, () -> handleSuspiciousActivity(player, actionType, finalSize));
                     actions.clear();
                 }
             }
@@ -311,7 +312,7 @@ public class AdvancedSecurityManager {
             return;
         }
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Scheduler.runAsync(() -> {
             IpInfo info = fetchIpInfo(ipAddress);
             final boolean proxy = info != null && info.proxy;
             final String country = info != null ? info.country : null;
@@ -319,7 +320,7 @@ public class AdvancedSecurityManager {
                 vpnCache.put(ipAddress, proxy);
                 if (country != null) ipToCountry.put(ipAddress, country);
             }
-            Bukkit.getScheduler().runTask(plugin, () ->
+            Scheduler.runForEntity(player, () ->
                     applyGeoResult(player, ipAddress, proxy, country, blockedCountries, allowedCountries));
         });
     }
@@ -606,12 +607,15 @@ public class AdvancedSecurityManager {
         }
         
         plugin.debug("Executing ban command: " + command);
-        try {
-            plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(), command);
-        } catch (Exception e) {
-            Bukkit.getConsoleSender().sendMessage("§c[Security] Error executing ban command: " + e.getMessage());
-            plugin.debug("Ban command execution failed: " + e.getMessage());
-        }
+        final String consoleCommand = command;
+        Scheduler.onGlobal(() -> {
+            try {
+                plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(), consoleCommand);
+            } catch (Exception e) {
+                Bukkit.getConsoleSender().sendMessage("§c[Security] Error executing ban command: " + e.getMessage());
+                plugin.debug("Ban command execution failed: " + e.getMessage());
+            }
+        });
     }
     
 
@@ -954,10 +958,10 @@ public class AdvancedSecurityManager {
         }
 
         // LiteBans/AdvancedBan query their databases, which must not happen on the main thread
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Scheduler.runAsync(() -> {
             List<String> external = bans.findBanned(toLookUp);
             if (!plugin.isEnabled()) return;
-            Bukkit.getScheduler().runTask(plugin, () -> {
+            Scheduler.runGlobal(() -> {
                 List<String> all = new ArrayList<>(bannedNames);
                 all.addAll(external);
                 reportBanEvasion(playerName, all);

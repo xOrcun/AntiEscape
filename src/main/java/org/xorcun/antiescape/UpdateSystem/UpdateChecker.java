@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.UpdateSystem;
 
+import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.xorcun.antiescape.AntiEscape;
@@ -228,7 +229,7 @@ public class UpdateChecker {
     }
 
     private void notifyOnlinePlayers() {
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        Scheduler.runGlobal(() -> {
             // Console notification (only when plugin starts)
             sendConsoleUpdateNotification();
 
@@ -302,7 +303,7 @@ public class UpdateChecker {
                 performUpdateCheck();
 
                 // Send result to player
-                Bukkit.getScheduler().runTask(plugin, () -> {
+                Scheduler.runForEntity(player, () -> {
                     if (updateAvailable) {
                         sendUpdateNotification(player);
                     } else {
@@ -310,7 +311,7 @@ public class UpdateChecker {
                     }
                 });
             } catch (Exception e) {
-                Bukkit.getScheduler().runTask(plugin, () -> {
+                Scheduler.runForEntity(player, () -> {
                     player.sendMessage(plugin.getMessageFileManager().getLangMessage("update-failed").replace("%error%",
                             e.getMessage()));
                 });

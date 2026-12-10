@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.managers;
 
+import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.xorcun.antiescape.AntiEscape;
@@ -137,7 +138,7 @@ public class DiscordManager {
         final String targetName = target.getName();
         final String controllerName = controller.getName();
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Scheduler.runAsync(() -> {
             JSONObject payload = new JSONObject();
             
             // Bot bilgileri
@@ -178,7 +179,7 @@ public class DiscordManager {
         final String targetName = target.getName();
         final String subType = banned ? "ban" : "end";
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Scheduler.runAsync(() -> {
             JSONObject payload = new JSONObject();
             
             // Bot bilgileri
@@ -219,7 +220,7 @@ public class DiscordManager {
         final String playerName = player.getName();
         final String controller = controllerName;
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Scheduler.runAsync(() -> {
             JSONObject payload = new JSONObject();
             
             // Bot bilgileri
@@ -261,7 +262,7 @@ public class DiscordManager {
         final org.bukkit.Location fromLoc = from.clone();
         final org.bukkit.Location toLoc = to != null ? to.clone() : null;
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Scheduler.runAsync(() -> {
             JSONObject payload = new JSONObject();
             
             // Bot bilgileri
@@ -307,7 +308,7 @@ public class DiscordManager {
         final String playerName = player.getName();
         final String cmd = command;
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Scheduler.runAsync(() -> {
             JSONObject payload = new JSONObject();
             
             // Bot bilgileri
@@ -348,7 +349,7 @@ public class DiscordManager {
         final String playerName = player.getName();
         final String msg = message;
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Scheduler.runAsync(() -> {
             JSONObject payload = new JSONObject();
             
             // Bot bilgileri
@@ -390,7 +391,7 @@ public class DiscordManager {
         final String victimName = victim.getName();
         final double dmg = damage;
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Scheduler.runAsync(() -> {
             JSONObject payload = new JSONObject();
             
             // Bot bilgileri
@@ -434,7 +435,7 @@ public class DiscordManager {
         final int amt = amount;
         final String act = action;
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Scheduler.runAsync(() -> {
             JSONObject payload = new JSONObject();
             
             // Bot bilgileri
@@ -477,7 +478,7 @@ public class DiscordManager {
         final String playerName = player.getName();
         final String rsn = reason;
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Scheduler.runAsync(() -> {
             JSONObject payload = new JSONObject();
             
             // Bot bilgileri
@@ -515,7 +516,7 @@ public class DiscordManager {
     public void sendReport(String targetName, String reporterName, String reason, int count) {
         if (!isDiscordEnabled() || !webhookFileManager.isReportsEnabled()) return;
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Scheduler.runAsync(() -> {
             JSONObject payload = new JSONObject();
             if (!webhookFileManager.getBotName().isEmpty()) {
                 payload.put("username", webhookFileManager.getBotName());
@@ -545,7 +546,7 @@ public class DiscordManager {
     // Test webhook'u
     @SuppressWarnings("unchecked")
     public void sendTestMessage() {
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Scheduler.runAsync(() -> {
             JSONObject payload = new JSONObject();
             
             // Bot bilgileri

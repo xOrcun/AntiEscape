@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.listeners;
 
+import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -104,8 +105,8 @@ public class ControlListener implements Listener {
 
                 plugin.debug("Cancelling move for: " + player.getName());
 
-                Bukkit.getScheduler().runTask(plugin, () -> {
-                    player.teleport(from);
+                Scheduler.runForEntity(player, () -> {
+                    Scheduler.teleport(player, from);
                     player.sendMessage(plugin.getMessageFileManager().getLangMessage("error-move"));
                     plugin.debug("Teleported back: " + player.getName());
                 });

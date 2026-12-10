@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.transcript;
 
+import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -87,7 +88,7 @@ public class TranscriptManager implements Listener {
 
         boolean toFile = plugin.getConfig().getBoolean("advanced-control.transcripts.save-to-file", true);
         boolean toDiscord = plugin.getConfig().getBoolean("advanced-control.transcripts.send-to-discord", true);
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Scheduler.runAsync(() -> {
             if (toFile) save(fileName, text);
             if (toDiscord) plugin.getDiscordManager().sendFile(discordMessage, fileName, text.getBytes(StandardCharsets.UTF_8));
         });

@@ -1,5 +1,6 @@
 package org.xorcun.antiescape;
 
+import org.xorcun.antiescape.util.Scheduler;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -38,11 +39,11 @@ public class AntiEscape extends JavaPlugin {
     private boolean debugEnabled = false;
     private Location controlArea = null;
     private Location controlReturnLocation = null;
-    private final Map<UUID, Boolean> controlStatusMap = new HashMap<>();
-    private final Map<UUID, UUID> controlChatMap = new HashMap<>();
-    private final Map<UUID, UUID> controllerMap = new HashMap<>();
-    private final Map<UUID, Boolean> bannedMap = new HashMap<>();
-    private final Map<UUID, Location> frozenMap = new HashMap<>(); // lightweight freeze (no teleport, chat free)
+    private final Map<UUID, Boolean> controlStatusMap = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, UUID> controlChatMap = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, UUID> controllerMap = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Boolean> bannedMap = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Location> frozenMap = new java.util.concurrent.ConcurrentHashMap<>(); // lightweight freeze (no teleport, chat free)
 
     private ConfigFileManager configFileManager;
     private MessageFileManager messageFileManager;
@@ -130,6 +131,7 @@ public class AntiEscape extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        Scheduler.init(this); // Spigot / Paper / Folia task scheduling
         Bukkit.getConsoleSender().sendMessage("§8[§eAntiEscape§8] §aPlugin actived!");
         Bukkit.getConsoleSender().sendMessage("§8[§eAntiEscape§8] §fDiscord Server: §bhttps://orcunozturk.com/discord");
 
@@ -277,6 +279,7 @@ public class AntiEscape extends JavaPlugin {
         bannedMap.clear();
         
         Bukkit.getConsoleSender().sendMessage("§8[§eAntiEscape§8] §cPlugin deactivated!");
+        Scheduler.cancelAll();
     }
 
     public String locationToString(Location loc) {
