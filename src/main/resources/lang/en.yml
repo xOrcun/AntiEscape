@@ -157,6 +157,19 @@ anticheat-alert-teleport: "&e&l[Teleport]"
 anticheat-alert-teleport-hover: "&7Click to teleport to &f%player%"
 anticheat-auto-flag-reason: "Anti-cheat: %checks% (%count% flags)"
 
+# Control transcripts
+transcript-header: "AntiEscape control transcript — %target%"
+transcript-started: "Control started — Suspect: %target%, Staff: %staff%"
+transcript-question: "%staff% asked: %question%"
+transcript-transfer: "Control transferred: %from% → %to%"
+transcript-ended: "Control ended — %reason% (%duration%)"
+transcript-reason-released: "Released"
+transcript-reason-banned: "Banned"
+transcript-reason-time-limit: "Time limit reached"
+transcript-reason-escaped: "Player logged out (escape)"
+transcript-reason-shutdown: "Server stopped"
+transcript-discord-message: "📄 Control transcript: **%target%** — %reason% (%duration%)"
+
 # Inventory View GUI
 gui-usage: "&cUsage: /%main_command% gui <player>"
 gui-title: "&8Inventory: %player%"

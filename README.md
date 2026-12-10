@@ -46,6 +46,7 @@ Everything is **configurable**, **multi‑language (EN/TR)**, and integrates wit
 - **Isolated control chat** — a private channel between staff and suspect, with a spy view for other staff
 - **Inventory viewer** (`/control gui`) — read‑only look at a player's inventory, armor & off‑hand
 - **Evidence snapshots** (`/control evidence`) — dump inventory, location, health & IP to a timestamped file
+- **Control transcripts** — every session's chat, questions and outcome saved to `transcripts/` and posted to Discord as a file
 - **Preset questions** (`/control ask`) — fire configurable interrogation questions at the suspect
 - **Session transfer** (`/control transfer`) — hand an active session to another staff member
 - **Time limits** — auto‑release after a set duration, with a **boss‑bar countdown** and warning title/sound
@@ -240,6 +241,8 @@ advanced-security:
 ```
 
 If your server has a privacy policy, mention that player IPs are checked with this service.
+
+**Control transcripts** contain the chat between staff and the suspect. They are saved in `plugins/AntiEscape/transcripts/` and, if a webhook is set, posted to your Discord channel. Turn either off under `advanced-control.transcripts` in `config.yml`.
 
 ---
 

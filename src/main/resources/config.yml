@@ -122,6 +122,14 @@ advanced-control:
             - "BLINDNESS"
             - "SLOW"
 
+    # Control transcripts: chat and events of each control session, saved when it ends.
+    # PRIVACY: transcripts contain players' chat messages.
+    transcripts:
+        enabled: true # Record control sessions (true/false)
+        save-to-file: true # Save to plugins/AntiEscape/transcripts/ (true/false)
+        send-to-discord: true # Post as a .txt file to the Discord webhook from webhook.yml (true/false)
+        max-lines: 2000 # Lines kept per session; extra lines are counted but not kept
+
 # Advanced Security System Settings
 advanced-security:
     enabled: true # Enable/disable advanced security system (true/false)

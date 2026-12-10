@@ -101,6 +101,11 @@ public class TransferCommand extends SubCommand {
                 .replace("%player%", player.getName())
                 .replace("%target%", targetName));
 
+        plugin.getTranscriptManager().note(targetUUID,
+                plugin.getMessageFileManager().getLangMessageNoPrefix("transcript-transfer")
+                        .replace("%from%", player.getName())
+                        .replace("%to%", newStaff.getName()));
+
         plugin.debug("Control transferred: " + player.getName() + " -> " + newStaff.getName() + " (target: " + targetName + ")");
     }
 

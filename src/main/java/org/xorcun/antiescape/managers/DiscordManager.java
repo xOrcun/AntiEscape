@@ -34,6 +34,65 @@ public class DiscordManager {
         webhookFileManager.reloadWebhookFile();
     }
 
+    /**
+     * Posts a message with a file attached (e.g. a control transcript). Blocking: call it off the
+     * main thread. Uses the control webhook switch, since transcripts belong to control events.
+     */
+    public void sendFile(String content, String fileName, byte[] data) {
+        if (!isDiscordEnabled() || !webhookFileManager.isControlEnabled()) return;
+        String webhookUrl = getWebhookUrl();
+        if (webhookUrl == null || webhookUrl.isEmpty() || webhookUrl.equals("YOUR_WEBHOOK_URL_HERE")) return;
+
+        try {
+            JSONObject payload = new JSONObject();
+            payload.put("content", content);
+            JSONObject allowedMentions = new JSONObject();
+            allowedMentions.put("parse", new JSONArray()); // never ping anyone from player-controlled text
+            payload.put("allowed_mentions", allowedMentions);
+            if (!webhookFileManager.getBotName().isEmpty()) payload.put("username", webhookFileManager.getBotName());
+            if (!webhookFileManager.getBotAvatar().isEmpty()) payload.put("avatar_url", webhookFileManager.getBotAvatar());
+
+            int responseCode = postMultipart(webhookUrl, payload.toJSONString(), fileName, data);
+            if (responseCode == 200 || responseCode == 204) {
+                plugin.debug("Discord file sent: " + fileName);
+            } else {
+                plugin.debug("Discord file upload failed with response code: " + responseCode);
+            }
+        } catch (Exception e) {
+            plugin.debug("Discord file upload error: " + e.getMessage());
+        }
+    }
+
+    /** Sends a Discord webhook multipart request (payload_json + one file). Returns the HTTP status. */
+    static int postMultipart(String webhookUrl, String payloadJson, String fileName, byte[] data) throws java.io.IOException {
+        String boundary = "AntiEscape" + java.util.UUID.randomUUID().toString().replace("-", "");
+        HttpURLConnection connection = (HttpURLConnection) new URL(webhookUrl).openConnection();
+        try {
+            connection.setRequestMethod("POST");
+            connection.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
+            connection.setRequestProperty("User-Agent", "AntiEscape-Plugin");
+            connection.setDoOutput(true);
+            connection.setConnectTimeout(5000);
+            connection.setReadTimeout(15000);
+
+            String safeName = fileName.replace("\"", "").replace("\r", "").replace("\n", "");
+            try (OutputStream os = connection.getOutputStream()) {
+                os.write(("--" + boundary + "\r\n"
+                        + "Content-Disposition: form-data; name=\"payload_json\"\r\n"
+                        + "Content-Type: application/json\r\n\r\n"
+                        + payloadJson + "\r\n"
+                        + "--" + boundary + "\r\n"
+                        + "Content-Disposition: form-data; name=\"files[0]\"; filename=\"" + safeName + "\"\r\n"
+                        + "Content-Type: text/plain; charset=utf-8\r\n\r\n").getBytes("UTF-8"));
+                os.write(data);
+                os.write(("\r\n--" + boundary + "--\r\n").getBytes("UTF-8"));
+            }
+            return connection.getResponseCode();
+        } finally {
+            connection.disconnect();
+        }
+    }
+
     // Asenkron webhook gönderme metodu
     // Webhook gönderme metodu (Asenkron iş parçacığından çağrılmalıdır)
     private void sendWebhookInternal(JSONObject payload) {

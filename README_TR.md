@@ -46,6 +46,7 @@ Her şey **yapılandırılabilir**, **çift dilli (TR/EN)** ve **Discord, Placeh
 - **İzole kontrol sohbeti** — yetkili ile şüpheli arasında özel kanal, diğer yetkililer için casus (spy) görünümü
 - **Envanter görüntüleyici** (`/control gui`) — oyuncunun envanterini, zırhını ve off‑hand'ini salt‑okunur gösterir
 - **Kanıt anlık kaydı** (`/control evidence`) — envanter, konum, can ve IP'yi zaman damgalı bir dosyaya döker
+- **Kontrol dökümleri** — her oturumun sohbeti, soruları ve sonucu `transcripts/` klasörüne kaydedilir ve Discord'a dosya olarak gönderilir
 - **Hazır sorular** (`/control ask`) — yapılandırılabilir sorgu sorularını şüpheliye gönderir
 - **Oturum devretme** (`/control transfer`) — aktif oturumu başka bir yetkiliye aktarır
 - **Süre limitleri** — belirli süre sonunda otomatik bırakma, **boss‑bar geri sayımı** ve uyarı başlığı/sesi
@@ -240,6 +241,8 @@ advanced-security:
 ```
 
 Sunucunun bir gizlilik politikası varsa, oyuncu IP'lerinin bu serviste kontrol edildiğini belirt.
+
+**Kontrol dökümleri** yetkili ile şüpheli arasındaki sohbeti içerir. `plugins/AntiEscape/transcripts/` klasörüne kaydedilir ve webhook ayarlıysa Discord kanalına gönderilir. İkisini de `config.yml` → `advanced-control.transcripts` altından kapatabilirsin.
 
 ---
 

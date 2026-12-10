@@ -23,6 +23,7 @@ import org.xorcun.antiescape.commands.CommandManager;
 import org.xorcun.antiescape.listeners.ControlListener;
 import org.xorcun.antiescape.integrations.AntiCheatHookManager;
 import org.xorcun.antiescape.integrations.BanIntegration;
+import org.xorcun.antiescape.transcript.TranscriptManager;
 import org.xorcun.antiescape.util.ConfigMigrator;
 import org.bukkit.command.SimpleCommandMap;
 import org.bukkit.command.PluginCommand;
@@ -52,6 +53,7 @@ public class AntiEscape extends JavaPlugin {
     private BungeeManager bungeeManager;
     private AntiCheatHookManager antiCheatHookManager;
     private BanIntegration banIntegration;
+    private TranscriptManager transcriptManager;
 
     // --- GETTERS & SETTERS FOR MODULAR COMMANDS --- //
     public Location getControlArea() { return controlArea; }
@@ -75,6 +77,7 @@ public class AntiEscape extends JavaPlugin {
     public AdvancedSecurityManager getAdvancedSecurityManager() { return advancedSecurityManager; }
     public BungeeManager getBungeeManager() { return bungeeManager; }
     public BanIntegration getBanIntegration() { return banIntegration; }
+    public TranscriptManager getTranscriptManager() { return transcriptManager; }
     // ---------------------------------------------- //
 
     public void reloadPluginSettings() {
@@ -170,6 +173,10 @@ public class AntiEscape extends JavaPlugin {
             Bukkit.getConsoleSender().sendMessage("§8[§eAntiEscape§8] §aPlaceholderAPI found, placeholders registered!");
         }
 
+        // Control transcripts (chat + events of each session, saved when it ends)
+        transcriptManager = new TranscriptManager(this);
+        getServer().getPluginManager().registerEvents(transcriptManager, this);
+
         // LiteBans / AdvancedBan bans for ban-evasion checks (skipped when not installed)
         banIntegration = new BanIntegration(this);
         banIntegration.start();
@@ -208,6 +215,9 @@ public class AntiEscape extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (transcriptManager != null) {
+            transcriptManager.shutdown();
+        }
         if (antiCheatHookManager != null) {
             antiCheatHookManager.stop();
         }

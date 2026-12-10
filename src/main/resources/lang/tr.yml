@@ -157,6 +157,19 @@ anticheat-alert-teleport: "&e&l[Işınlan]"
 anticheat-alert-teleport-hover: "&f%player% &7oyuncusunun yanına ışınlanmak için tıkla"
 anticheat-auto-flag-reason: "Anti-cheat: %checks% (%count% uyarı)"
 
+# Kontrol dökümleri
+transcript-header: "AntiEscape kontrol dökümü — %target%"
+transcript-started: "Kontrol başladı — Şüpheli: %target%, Yetkili: %staff%"
+transcript-question: "%staff% sordu: %question%"
+transcript-transfer: "Kontrol devredildi: %from% → %to%"
+transcript-ended: "Kontrol bitti — %reason% (%duration%)"
+transcript-reason-released: "Serbest bırakıldı"
+transcript-reason-banned: "Banlandı"
+transcript-reason-time-limit: "Süre doldu"
+transcript-reason-escaped: "Oyuncu çıkış yaptı (kaçış)"
+transcript-reason-shutdown: "Sunucu kapandı"
+transcript-discord-message: "📄 Kontrol dökümü: **%target%** — %reason% (%duration%)"
+
 # Envanter Görüntüleme GUI
 gui-usage: "&cKullanım: /%main_command% gui <oyuncu>"
 gui-title: "&8Envanter: %player%"

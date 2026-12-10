@@ -64,6 +64,10 @@ public class ControlListener implements Listener {
                     onlinePlayer.sendMessage(spyMessage);
                 }
             }
+
+            if (plugin.getTranscriptManager() != null) {
+                plugin.getTranscriptManager().chat(sessionHost, player.getName(), event.getMessage());
+            }
         }
     }
 

@@ -89,6 +89,10 @@ public class AskCommand extends SubCommand {
         player.sendMessage(plugin.getMessageFileManager().getLangMessage("question-sent")
                 .replace("%player%", target.getName())
                 .replace("%question%", question));
+        plugin.getTranscriptManager().note(target.getUniqueId(),
+                plugin.getMessageFileManager().getLangMessageNoPrefix("transcript-question")
+                        .replace("%staff%", player.getName())
+                        .replace("%question%", question));
     }
 
     @Override
