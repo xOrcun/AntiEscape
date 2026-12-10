@@ -67,6 +67,8 @@ public class AdvancedSecurityManager {
     private int autoBanMaxSuspicious;
     private boolean ipControlEnabled;
     private boolean vpnDetectionEnabled;
+    private String ipLookupProvider;
+    private String ipLookupApiKey;
     private boolean whitelistEnabled;
 
     public AdvancedSecurityManager(AntiEscape plugin) {
@@ -105,6 +107,10 @@ public class AdvancedSecurityManager {
         this.autoBanMaxSuspicious = config.getInt("advanced-security.auto-ban.suspicious-activity", 5);
         this.ipControlEnabled = config.getBoolean("advanced-security.ip-control.enabled", true);
         this.vpnDetectionEnabled = config.getBoolean("advanced-security.vpn-detection.enabled", true);
+        this.ipLookupProvider = config.getString("advanced-security.ip-lookup.provider", "ip-api").trim().toLowerCase();
+        // Older configs kept an (unused) key under vpn-detection; honour it as a fallback
+        this.ipLookupApiKey = config.getString("advanced-security.ip-lookup.api-key",
+                config.getString("advanced-security.vpn-detection.api-key", "")).trim();
         this.whitelistEnabled = config.getBoolean("advanced-security.whitelist.enabled", true);
     }
 
@@ -290,6 +296,7 @@ public class AdvancedSecurityManager {
         boolean needCountry = !blockedCountries.isEmpty() || !allowedCountries.isEmpty();
 
         if (!vpnDetectionEnabled && !needCountry) return;
+        if ("none".equals(ipLookupProvider)) return; // server owner chose not to send IPs anywhere
         if (isLocalAddress(ipAddress)) return; // never lookup/ban LAN or loopback addresses
 
         // Serve from cache when possible (avoids the 45 req/min free-tier limit)
@@ -333,40 +340,69 @@ public class AdvancedSecurityManager {
         }
     }
 
-    // Queries ip-api.com (free, no API key, HTTP only) for proxy/hosting status and country code.
-    // ponytail: free tier is 45 req/min and HTTP-only; results are cached per IP so joins rarely hit it.
+    // Resolves proxy/VPN status and country code for an IP with the configured provider.
+    // Returns null when the lookup fails, so callers never ban on a failed lookup.
     private IpInfo fetchIpInfo(String ipAddress) {
         try {
-            URL url = new URL("http://ip-api.com/json/" + ipAddress + "?fields=status,countryCode,proxy,hosting");
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            if ("proxycheck".equals(ipLookupProvider)) return fetchFromProxyCheck(ipAddress);
+            if ("ip-api".equals(ipLookupProvider)) return fetchFromIpApi(ipAddress);
+            plugin.debug("Unknown ip-lookup provider '" + ipLookupProvider + "' (use ip-api, proxycheck or none)");
+            return null;
+        } catch (Exception e) {
+            plugin.debug("IP info lookup error for " + ipAddress + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    // ip-api.com: free, no key, HTTP only, 45 req/min, non-commercial use only.
+    // Results are cached per IP so joins rarely hit the limit.
+    private IpInfo fetchFromIpApi(String ipAddress) throws Exception {
+        JSONObject json = getJson("http://ip-api.com/json/" + ipAddress + "?fields=status,countryCode,proxy,hosting");
+        if (json == null || !"success".equals(json.get("status"))) return null;
+
+        boolean proxy = Boolean.TRUE.equals(json.get("proxy")) || Boolean.TRUE.equals(json.get("hosting"));
+        return new IpInfo(proxy, (String) json.get("countryCode"));
+    }
+
+    // proxycheck.io: HTTPS, commercial use allowed; 100 lookups/day without a key, 1000/day with a free key.
+    private IpInfo fetchFromProxyCheck(String ipAddress) throws Exception {
+        String url = "https://proxycheck.io/v2/" + ipAddress + "?vpn=1&asn=1";
+        if (!ipLookupApiKey.isEmpty()) url += "&key=" + java.net.URLEncoder.encode(ipLookupApiKey, "UTF-8");
+
+        JSONObject json = getJson(url);
+        if (json == null) return null;
+        Object status = json.get("status");
+        if (!"ok".equals(status) && !"warning".equals(status)) {
+            plugin.debug("proxycheck.io lookup refused for " + ipAddress + ": " + json.get("message"));
+            return null;
+        }
+        Object entry = json.get(ipAddress);
+        if (!(entry instanceof JSONObject)) return null;
+        JSONObject result = (JSONObject) entry;
+
+        boolean proxy = "yes".equalsIgnoreCase(String.valueOf(result.get("proxy")));
+        return new IpInfo(proxy, (String) result.get("isocode"));
+    }
+
+    private JSONObject getJson(String address) throws Exception {
+        HttpURLConnection connection = (HttpURLConnection) new URL(address).openConnection();
+        try {
             connection.setRequestMethod("GET");
             connection.setConnectTimeout(5000);
             connection.setReadTimeout(10000);
             connection.setRequestProperty("User-Agent", "AntiEscape-Plugin");
 
-            if (connection.getResponseCode() != 200) {
-                connection.disconnect();
-                return null;
-            }
+            if (connection.getResponseCode() != 200) return null;
 
             StringBuilder sb = new StringBuilder();
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream(), "UTF-8"))) {
                 String line;
                 while ((line = reader.readLine()) != null) sb.append(line);
             }
-            connection.disconnect();
-
             Object parsed = new JSONParser().parse(sb.toString());
-            if (!(parsed instanceof JSONObject)) return null;
-            JSONObject json = (JSONObject) parsed;
-            if (!"success".equals(json.get("status"))) return null;
-
-            boolean proxy = Boolean.TRUE.equals(json.get("proxy")) || Boolean.TRUE.equals(json.get("hosting"));
-            String country = (String) json.get("countryCode");
-            return new IpInfo(proxy, country);
-        } catch (Exception e) {
-            plugin.debug("IP info lookup error for " + ipAddress + ": " + e.getMessage());
-            return null;
+            return parsed instanceof JSONObject ? (JSONObject) parsed : null;
+        } finally {
+            connection.disconnect();
         }
     }
 

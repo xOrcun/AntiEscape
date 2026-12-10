@@ -56,7 +56,7 @@ Everything is **configurable**, **multi‑language (EN/TR)**, and integrates wit
 - **Persistent IP history** — remembers every account seen on each IP, across restarts
 - **Alt detection** (`/control ip <player/ip>`) — list every account that has shared an IP
 - **Ban‑evasion alerts** — warns staff when a joining player shares an IP with a banned account
-- **Real VPN / proxy detection** — powered by [ip‑api.com](https://ip-api.com/) (free, no API key required)
+- **Real VPN / proxy detection** — via [ip‑api.com](https://ip-api.com/) or [proxycheck.io](https://proxycheck.io/), your choice ([privacy](#-ip-lookups--privacy))
 - **Country blocking** — allow‑list or block by country code
 - **Watch flags** (`/control flag`) — mark a suspicious player; staff are alerted when they rejoin
 - **Suspicious activity** — rapid movement / command / chat / combat detection
@@ -214,6 +214,27 @@ metrics:
     bstats: false
     mstats: false
 ```
+
+---
+
+## 🌍 IP Lookups & Privacy
+
+VPN/proxy detection and country blocking need to look up a player's IP address with an outside service. **Both are off by default**, so out of the box no IP address leaves your server. When you turn either on, each joining player's IP is sent to the service you choose (once per IP; results are cached).
+
+| `ip-lookup.provider` | Notes |
+|---|---|
+| `ip-api` (default) | [ip-api.com](https://ip-api.com/) — free, no key, 45 lookups/min. HTTP only and **non-commercial use only**. |
+| `proxycheck` | [proxycheck.io](https://proxycheck.io/) — HTTPS, commercial use allowed. 100 lookups/day without a key, 1000/day with a free key. |
+| `none` | Never sends IP addresses anywhere. VPN detection and country blocking stay off. |
+
+```yaml
+advanced-security:
+    ip-lookup:
+        provider: "proxycheck"
+        api-key: "your-free-key"
+```
+
+If your server has a privacy policy, mention that player IPs are checked with this service.
 
 ---
 

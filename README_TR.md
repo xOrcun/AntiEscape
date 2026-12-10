@@ -56,7 +56,7 @@ Her şey **yapılandırılabilir**, **çift dilli (TR/EN)** ve **Discord, Placeh
 - **Kalıcı IP geçmişi** — her IP'de görülen tüm hesapları yeniden başlatmalar arasında hatırlar
 - **Alt hesap tespiti** (`/control ip <oyuncu/ip>`) — aynı IP'yi paylaşan tüm hesapları listeler
 - **Ban kaçırma uyarıları** — giren oyuncu yasaklı bir hesapla aynı IP'yi paylaşınca yetkilileri uyarır
-- **Gerçek VPN / proxy tespiti** — [ip‑api.com](https://ip-api.com/) ile (ücretsiz, API anahtarı gerekmez)
+- **Gerçek VPN / proxy tespiti** — [ip‑api.com](https://ip-api.com/) veya [proxycheck.io](https://proxycheck.io/), seçim senin (gizlilik notu aşağıda)
 - **Ülke engelleme** — ülke koduna göre izin listesi veya engelleme
 - **İzleme işaretleri** (`/control flag`) — şüpheli oyuncuyu işaretle; tekrar girince yetkililer uyarılır
 - **Şüpheli aktivite** — hızlı hareket / komut / sohbet / savaş tespiti
@@ -214,6 +214,27 @@ metrics:
     bstats: false
     mstats: false
 ```
+
+---
+
+## 🌍 IP Sorguları & Gizlilik
+
+VPN/proxy tespiti ve ülke engelleme, oyuncunun IP adresini dış bir serviste sorgulamak zorundadır. **İkisi de varsayılan olarak kapalıdır**, yani kurulumdan sonra hiçbir IP adresi sunucundan çıkmaz. Birini açtığında, giren her oyuncunun IP'si seçtiğin servise gönderilir (her IP için bir kez; sonuçlar önbelleğe alınır).
+
+| `ip-lookup.provider` | Notlar |
+|---|---|
+| `ip-api` (varsayılan) | [ip-api.com](https://ip-api.com/) — ücretsiz, anahtar gerekmez, dakikada 45 sorgu. Yalnızca HTTP ve **yalnızca ticari olmayan kullanım**. |
+| `proxycheck` | [proxycheck.io](https://proxycheck.io/) — HTTPS, ticari kullanım serbest. Anahtarsız günde 100, ücretsiz anahtarla günde 1000 sorgu. |
+| `none` | IP adresleri hiçbir yere gönderilmez. VPN tespiti ve ülke engelleme kapalı kalır. |
+
+```yaml
+advanced-security:
+    ip-lookup:
+        provider: "proxycheck"
+        api-key: "ucretsiz-anahtarin"
+```
+
+Sunucunun bir gizlilik politikası varsa, oyuncu IP'lerinin bu serviste kontrol edildiğini belirt.
 
 ---
 

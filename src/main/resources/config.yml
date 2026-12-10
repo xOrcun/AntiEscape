@@ -131,15 +131,25 @@ advanced-security:
         enabled: true # Enable IP address control (true/false)
         check-on-join: true # Check IP on player join (true/false)
         max-accounts-per-ip: 3 # Maximum accounts per IP address
-        # Country blocking (ISO 3166-1 alpha-2 codes, e.g. US, TR, DE). Resolved via ip-api.com.
+        # Country blocking (ISO 3166-1 alpha-2 codes, e.g. US, TR, DE). Resolved via ip-lookup below.
         # Leave both empty to disable. If allowed-countries is set, only those are permitted.
         blocked-countries: [] # Connections from these countries trigger a security violation
         allowed-countries: [] # If non-empty, ONLY these countries are allowed
 
-    # VPN/Proxy Detection (uses ip-api.com — free, no API key required, HTTP only)
+    # IP Lookup Service — used by VPN/proxy detection and country blocking.
+    # PRIVACY: when either feature is on, a joining player's IP address is sent to the chosen
+    # service (once per IP, results are cached). Mention this in your server's privacy policy.
+    #   ip-api     = ip-api.com — free, no key, HTTP only, 45 lookups/min, NON-COMMERCIAL use only
+    #   proxycheck = proxycheck.io — HTTPS, commercial use allowed; 100 lookups/day without a key,
+    #                1000/day with a free key from https://proxycheck.io
+    #   none       = never send IP addresses anywhere (VPN detection and country blocking are off)
+    ip-lookup:
+        provider: "ip-api" # ip-api | proxycheck | none
+        api-key: "" # Only used by proxycheck (optional)
+
+    # VPN/Proxy Detection (uses the ip-lookup service above)
     vpn-detection:
         enabled: false # Enable VPN/Proxy detection (true/false)
-        api-key: "" # Unused (ip-api.com free tier needs no key); kept for backward compatibility
         block-vpn: false # Block VPN/Proxy connections (true/false)
         warn-vpn: false # Warn about VPN/Proxy usage (true/false)
         allowed-vpn: [] # List of allowed VPN providers
