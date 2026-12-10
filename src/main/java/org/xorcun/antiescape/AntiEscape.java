@@ -21,6 +21,7 @@ import org.xorcun.antiescape.UpdateSystem.JoinEvent;
 import org.xorcun.antiescape.UpdateSystem.UpdateChecker;
 import org.xorcun.antiescape.commands.CommandManager;
 import org.xorcun.antiescape.listeners.ControlListener;
+import org.xorcun.antiescape.util.ConfigMigrator;
 import org.bukkit.command.SimpleCommandMap;
 import org.bukkit.command.PluginCommand;
 import java.lang.reflect.Field;
@@ -103,6 +104,10 @@ public class AntiEscape extends JavaPlugin {
         Bukkit.getConsoleSender().sendMessage("§8[§eAntiEscape§8] §fDiscord Server: §bhttps://orcunozturk.com/discord");
 
         saveDefaultConfig();
+        // Add settings that are new in this version to an existing config.yml, keeping the owner's values
+        Map<String, String> configRenames = new HashMap<>();
+        configRenames.put("advanced-security.ip-lookup.api-key", "advanced-security.vpn-detection.api-key");
+        ConfigMigrator.migrate(this, "config.yml", configRenames, Collections.singleton("version"));
         reloadConfig();
         this.debugEnabled = getConfig().getBoolean("debug", false);
 

@@ -3,8 +3,10 @@ package org.xorcun.antiescape.managers;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.xorcun.antiescape.AntiEscape;
+import org.xorcun.antiescape.util.ConfigMigrator;
 
 import java.io.File;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -23,8 +25,10 @@ public class WebhookFileManager {
         
         if (!webhookFile.exists()) {
             plugin.saveResource("webhook.yml", false);
+        } else {
+            ConfigMigrator.migrate(plugin, "webhook.yml", Collections.emptyMap(), Collections.emptySet());
         }
-        
+
         webhookConfig = YamlConfiguration.loadConfiguration(webhookFile);
     }
 

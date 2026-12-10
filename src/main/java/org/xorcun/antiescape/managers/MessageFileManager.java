@@ -3,8 +3,10 @@ package org.xorcun.antiescape.managers;
 import org.bukkit.ChatColor;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.xorcun.antiescape.util.ConfigMigrator;
 
 import java.io.File;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -67,6 +69,9 @@ public class MessageFileManager {
         }
 
         if (desired.exists()) {
+            // Add messages that are new in this version (only for bundled languages)
+            ConfigMigrator.migrate(configFileManager.getPlugin(), "lang/" + language + ".yml",
+                    Collections.emptyMap(), Collections.emptySet());
             langConfig = YamlConfiguration.loadConfiguration(desired);
         } else {
             // Eğer dosya yoksa, varsayılan dil dosyasını yükle

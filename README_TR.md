@@ -97,6 +97,8 @@ Her şey **yapılandırılabilir**, **çift dilli (TR/EN)** ve **Discord, Placeh
    ```
 5. `config.yml` / `lang/` dosyalarını zevkine göre düzenle, ardından `/control reload`
 
+**Güncelleme:** JAR'ı değiştirip sunucuyu yeniden başlat. Yeni ayarlar ve mesajlar `config.yml`, dil dosyan ve `webhook.yml` dosyasına otomatik eklenir; kendi değerlerin korunur ve eski dosyalar `plugins/AntiEscape/backups/` klasörüne yedeklenir.
+
 ---
 
 ## 🎮 Komutlar

@@ -25,6 +25,10 @@ public class ConfigFileManager {
         return ChatColor.translateAlternateColorCodes('&', value);
     }
 
+    public JavaPlugin getPlugin() {
+        return plugin;
+    }
+
     public File getDataFolder() {
         return plugin.getDataFolder();
     }

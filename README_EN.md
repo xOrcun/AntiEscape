@@ -97,6 +97,8 @@ Everything is **configurable**, **multi‑language (EN/TR)**, and integrates wit
    ```
 5. Edit `config.yml` / `lang/` to taste, then `/control reload`
 
+**Updating:** replace the JAR and restart. New settings and messages are added to your `config.yml`, language file and `webhook.yml` automatically; your own values are kept and the old files are backed up to `plugins/AntiEscape/backups/`.
+
 ---
 
 ## 🎮 Commands
