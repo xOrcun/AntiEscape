@@ -120,6 +120,10 @@ public class AdvancedControlManager {
             useDatabase = false;
             historyDb = null;
             Bukkit.getConsoleSender().sendMessage("§8[§eAntiEscape§8] §cDatabase init failed (" + e.getMessage() + "), falling back to YAML.");
+            if (String.valueOf(e.getMessage()).contains("No suitable driver")) {
+                // Drivers come from plugin.yml "libraries:", which needs Spigot/Paper 1.16.5+ and internet on first start
+                Bukkit.getConsoleSender().sendMessage("§8[§eAntiEscape§8] §cThe database driver could not be loaded. SQLite/MySQL storage needs Spigot/Paper 1.16.5+ and an internet connection on first start.");
+            }
         }
     }
 

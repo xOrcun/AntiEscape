@@ -180,6 +180,8 @@ storage:
 - **sqlite** — single `data/antiescape.db` file, no server needed
 - **mysql** — shared database, recommended for BungeeCord/Velocity networks
 
+> SQLite and MySQL drivers are downloaded by the server on first start (Spigot/Paper **1.16.5+**, internet needed once). If they can't be loaded, AntiEscape falls back to YAML and tells you in the console.
+
 ## 🌐 BungeeCord / Velocity
 
 ```yaml
@@ -245,7 +247,7 @@ git clone https://github.com/xOrcun/AntiEscape.git
 cd AntiEscape
 mvn clean package     # output: target/AntiEscape-<version>.jar
 ```
-Database drivers (SQLite/MySQL) are shaded into the JAR, so no extra downloads are needed.
+Database drivers (SQLite/MySQL) are not bundled in the JAR. On Spigot/Paper 1.16.5+ the server downloads them automatically on first start (needs internet once). They are only used when `storage.type` is `sqlite` or `mysql`.
 
 ---
 

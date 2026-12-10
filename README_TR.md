@@ -180,6 +180,8 @@ storage:
 - **sqlite** — tek `data/antiescape.db` dosyası, sunucu gerekmez
 - **mysql** — paylaşımlı veritabanı, BungeeCord/Velocity ağları için önerilir
 
+> SQLite ve MySQL sürücülerini sunucu ilk açılışta kendisi indirir (Spigot/Paper **1.16.5+**, bir kereliğine internet gerekir). Yüklenemezlerse AntiEscape YAML'a döner ve konsolda bildirir.
+
 ## 🌐 BungeeCord / Velocity
 
 ```yaml
@@ -245,7 +247,7 @@ git clone https://github.com/xOrcun/AntiEscape.git
 cd AntiEscape
 mvn clean package     # çıktı: target/AntiEscape-<sürüm>.jar
 ```
-Veritabanı sürücüleri (SQLite/MySQL) JAR'a gömülür (shade), ekstra indirme gerekmez.
+Veritabanı sürücüleri (SQLite/MySQL) JAR'a gömülmez. Spigot/Paper 1.16.5+ sunucular ilk açılışta bunları otomatik indirir (bir kereliğine internet gerekir). Sadece `storage.type` `sqlite` veya `mysql` olduğunda kullanılırlar.
 
 ---
 
