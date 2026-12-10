@@ -12,3 +12,8 @@ dependency-reduced-pom.xml
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# Local notes and store-page drafts (not part of the project)
+IDEAS.md
+PROMO_*.txt
+spigot-update-*.txt
