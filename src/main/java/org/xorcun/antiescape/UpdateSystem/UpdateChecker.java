@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.UpdateSystem;
 
+import java.util.Locale;
 import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -177,7 +178,8 @@ public class UpdateChecker {
         }
     }
 
-    private VersionStatus compareVersions(String currentVersion, String latestVersion) {
+    /** Compares two version names such as "1.4.1-Beta" and "2.0.0". Package-private for tests. */
+    static VersionStatus compareVersions(String currentVersion, String latestVersion) {
         try {
             // Remove "v" prefix if present
             currentVersion = currentVersion.replaceAll("^v", "");
@@ -200,14 +202,13 @@ public class UpdateChecker {
             }
 
             return VersionStatus.UP_TO_DATE;
-        } catch (Exception e) {
-            plugin.debug("Version comparison failed: " + e.getMessage());
+        } catch (RuntimeException e) {
             return VersionStatus.UNKNOWN;
         }
     }
 
-    private String[] normalizeAndSplit(String version) {
-        String lower = version.toLowerCase();
+    private static String[] normalizeAndSplit(String version) {
+        String lower = version.toLowerCase(Locale.ROOT);
         int weight = 4; // Default: Final/Release
 
         if (lower.contains("snapshot")) weight = 0;

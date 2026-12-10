@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.commands.subcommands;
 
+import java.util.Locale;
 import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -89,9 +90,9 @@ public class EvidenceCommand extends SubCommand {
         sb.append("Player: ").append(target.getName()).append(" (").append(target.getUniqueId()).append(")\n");
         sb.append("IP: ").append(ip != null ? ip : "unknown").append("\n");
         sb.append("World: ").append(loc.getWorld() != null ? loc.getWorld().getName() : "unknown").append("\n");
-        sb.append(String.format("Location: %.2f, %.2f, %.2f%n", loc.getX(), loc.getY(), loc.getZ()));
+        sb.append(String.format(Locale.ROOT, "Location: %.2f, %.2f, %.2f%n", loc.getX(), loc.getY(), loc.getZ()));
         sb.append("Gamemode: ").append(target.getGameMode()).append("\n");
-        sb.append(String.format("Health: %.1f / %.1f%n", target.getHealth(), target.getMaxHealth()));
+        sb.append(String.format(Locale.ROOT, "Health: %.1f / %.1f%n", target.getHealth(), target.getMaxHealth()));
         sb.append("Held item: ").append(describe(target.getInventory().getItemInMainHand())).append("\n");
 
         if (plugin.getClientInfoManager() != null && plugin.getConfig().getBoolean("client-detection.enabled", true)) {
@@ -131,7 +132,7 @@ public class EvidenceCommand extends SubCommand {
         if (args.length == 2) {
             return Bukkit.getOnlinePlayers().stream()
                     .map(Player::getName)
-                    .filter(s -> s.toLowerCase().startsWith(args[1].toLowerCase()))
+                    .filter(s -> s.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT)))
                     .collect(Collectors.toList());
         }
         return null;

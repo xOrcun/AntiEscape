@@ -1,5 +1,6 @@
 package org.xorcun.antiescape;
 
+import java.util.Locale;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
 
@@ -56,7 +57,7 @@ public class AntiEscapePlaceholders extends PlaceholderExpansion {
         String no = yesNo("no-prefix.no", "no-prefix.false");
         String name = player.getName();
 
-        switch (params.toLowerCase()) {
+        switch (params.toLowerCase(Locale.ROOT)) {
             case "controlled":
                 return plugin.getAdvancedControlManager().isPlayerControlled(player.getUniqueId()) ? yes : no;
             case "whitelisted":

@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.transcript;
 
+import java.util.Locale;
 import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
@@ -74,7 +75,7 @@ public class TranscriptManager implements Listener {
         if (transcript == null) return;
 
         long now = System.currentTimeMillis();
-        String reason = msg("transcript-reason-" + event.getReason().name().toLowerCase().replace('_', '-'));
+        String reason = msg(reasonKey(event.getReason()));
         String duration = plugin.formatDuration(now - transcript.getStartedAt());
         transcript.add(now, msg("transcript-ended").replace("%reason%", reason).replace("%duration%", duration));
 
@@ -123,6 +124,11 @@ public class TranscriptManager implements Listener {
     private static String fileName(ControlTranscript transcript) {
         String safeName = transcript.getTargetName().replaceAll("[^A-Za-z0-9_]", "_");
         return safeName + "-" + new SimpleDateFormat("yyyyMMdd-HHmmss").format(new Date(transcript.getStartedAt())) + ".txt";
+    }
+
+    /** Language key for an end reason, e.g. TIME_LIMIT -> "transcript-reason-time-limit". */
+    public static String reasonKey(ControlEndEvent.Reason reason) {
+        return "transcript-reason-" + reason.name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 
     private String msg(String key) {

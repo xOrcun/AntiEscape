@@ -45,6 +45,9 @@ The biggest update so far. Your `config.yml`, language files and `webhook.yml` a
 - The time-limit auto-release did not always release the player.
 - Discord embed settings in `webhook.yml` were ignored for movement, command, chat, damage and item events.
 - Language keys named `yes` / `no` lost their custom values during migration and in placeholders.
+- Servers running with a Turkish system language: the blindness freeze effect and the "time limit" transcript
+  reason did not work (`i` / `İ` case conversion), and locations were written with decimal commas.
+- `/control violations clear` did not clear anything, and violation lookups were case-sensitive.
 
 ### Removed
 - Unused legacy classes.

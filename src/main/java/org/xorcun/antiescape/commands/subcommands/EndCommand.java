@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.commands.subcommands;
 
+import java.util.Locale;
 import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -120,7 +121,7 @@ public EndCommand(AntiEscape plugin) {
         if (args.length == 2) {
             return Bukkit.getOnlinePlayers().stream()
                     .map(Player::getName)
-                    .filter(s -> s.toLowerCase().startsWith(args[1].toLowerCase()))
+                    .filter(s -> s.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT)))
                     .collect(Collectors.toList());
         } else if (args.length == 3) {
             return getTabCompletions(args[2], "ban");

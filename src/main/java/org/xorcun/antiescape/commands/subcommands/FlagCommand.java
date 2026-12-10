@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.commands.subcommands;
 
+import java.util.Locale;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.xorcun.antiescape.AntiEscape;
@@ -101,12 +102,12 @@ public class FlagCommand extends SubCommand {
             List<String> options = getTabCompletions(args[1], "list", "remove");
             Bukkit.getOnlinePlayers().stream()
                     .map(Player::getName)
-                    .filter(s -> s.toLowerCase().startsWith(args[1].toLowerCase()))
+                    .filter(s -> s.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT)))
                     .forEach(options::add);
             return options;
         } else if (args.length == 3 && isArg(args[1], "remove")) {
             return new ArrayList<>(plugin.getAdvancedSecurityManager().getFlags().keySet()).stream()
-                    .filter(s -> s.toLowerCase().startsWith(args[2].toLowerCase()))
+                    .filter(s -> s.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT)))
                     .collect(Collectors.toList());
         }
         return null;

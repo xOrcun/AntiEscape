@@ -1,5 +1,7 @@
 package org.xorcun.antiescape.util;
 
+import java.util.Locale;
+
 /**
  * Pure helpers for ban-duration math (escalation and comparison).
  * Extracted from AdvancedSecurityManager so the money-path logic is unit-testable.
@@ -14,7 +16,7 @@ public final class DurationUtil {
 
     public static boolean isPermanentDuration(String duration) {
         if (duration == null) return false;
-        String d = duration.toLowerCase();
+        String d = duration.toLowerCase(Locale.ROOT);
         return d.equals("permanent")
             || d.equals("perm")
             || d.equals("-1")
@@ -61,7 +63,7 @@ public final class DurationUtil {
     }
 
     public static String getDurationUnit(String duration) {
-        return duration.replaceAll("[0-9]", "").toLowerCase();
+        return duration.replaceAll("[0-9]", "").toLowerCase(Locale.ROOT);
     }
 
     public static long toSeconds(int val, String unit) {

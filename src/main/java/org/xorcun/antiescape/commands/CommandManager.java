@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.commands;
 
+import java.util.Locale;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -128,13 +129,13 @@ public class CommandManager implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             for (SubCommand subCommand : subcommands) {
                 if (subCommand.getPermission() == null || player.hasPermission(subCommand.getPermission())) {
-                    if (subCommand.getName().toLowerCase().startsWith(args[0].toLowerCase())) {
+                    if (subCommand.getName().toLowerCase(Locale.ROOT).startsWith(args[0].toLowerCase(Locale.ROOT))) {
                         completions.add(subCommand.getName());
                     }
                     List<String> aliases = plugin.getMessageFileManager().getLangMessageListNoPrefix("command-aliases." + subCommand.getName());
                     if (aliases != null) {
                         for (String cmdAlias : aliases) {
-                            if (cmdAlias.toLowerCase().startsWith(args[0].toLowerCase()) && !completions.contains(cmdAlias)) {
+                            if (cmdAlias.toLowerCase(Locale.ROOT).startsWith(args[0].toLowerCase(Locale.ROOT)) && !completions.contains(cmdAlias)) {
                                 completions.add(cmdAlias);
                             }
                         }

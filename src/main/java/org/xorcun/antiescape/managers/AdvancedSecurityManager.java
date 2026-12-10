@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.managers;
 
+import java.util.Locale;
 import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.BanList;
 import org.bukkit.Bukkit;
@@ -113,7 +114,7 @@ public class AdvancedSecurityManager {
         this.autoBanMaxSuspicious = config.getInt("advanced-security.auto-ban.suspicious-activity", 5);
         this.ipControlEnabled = config.getBoolean("advanced-security.ip-control.enabled", true);
         this.vpnDetectionEnabled = config.getBoolean("advanced-security.vpn-detection.enabled", true);
-        this.ipLookupProvider = config.getString("advanced-security.ip-lookup.provider", "ip-api").trim().toLowerCase();
+        this.ipLookupProvider = config.getString("advanced-security.ip-lookup.provider", "ip-api").trim().toLowerCase(Locale.ROOT);
         // Older configs kept an (unused) key under vpn-detection; honour it as a fallback
         this.ipLookupApiKey = config.getString("advanced-security.ip-lookup.api-key",
                 config.getString("advanced-security.vpn-detection.api-key", "")).trim();
@@ -139,6 +140,14 @@ public class AdvancedSecurityManager {
         whitelistConfig = YamlConfiguration.loadConfiguration(whitelistFile);
     }
 
+    /**
+     * Map key for a player name. Minecraft names are ASCII, so a dotless "ı" can only come from files
+     * that older versions wrote on a Turkish-locale server ("Irfan" lowercased to "ırfan"): read it as "i".
+     */
+    static String nameKey(String name) {
+        return name.toLowerCase(Locale.ROOT).replace('ı', 'i');
+    }
+
     private void loadWhitelist() {
         if (!plugin.getConfig().getBoolean("advanced-security.whitelist.enabled", true)) return;
         
@@ -146,16 +155,16 @@ public class AdvancedSecurityManager {
             if (whitelistConfig.isConfigurationSection(playerName)) {
                 boolean isWhitelisted = whitelistConfig.getBoolean(playerName + ".whitelist", false);
                 if (isWhitelisted) {
-                    whitelist.put(playerName.toLowerCase(), "Whitelisted");
+                    whitelist.put(nameKey(playerName), "Whitelisted");
 
                     String admin = whitelistConfig.getString(playerName + ".admin", "Console");
-                    whitelistAdmins.put(playerName.toLowerCase(), admin);
+                    whitelistAdmins.put(nameKey(playerName), admin);
                 }
             } else {
 
                 String reason = whitelistConfig.getString(playerName, "Whitelisted");
-                whitelist.put(playerName.toLowerCase(), reason);
-                whitelistAdmins.put(playerName.toLowerCase(), "Console");
+                whitelist.put(nameKey(playerName), reason);
+                whitelistAdmins.put(nameKey(playerName), "Console");
             }
         }
         
@@ -334,7 +343,7 @@ public class AdvancedSecurityManager {
         }
 
         if (country != null && !country.isEmpty()) {
-            String cc = country.toUpperCase();
+            String cc = country.toUpperCase(Locale.ROOT);
             boolean blocked = containsIgnoreCase(blockedCountries, cc);
             boolean notAllowed = !allowedCountries.isEmpty() && !containsIgnoreCase(allowedCountries, cc);
             if (blocked || notAllowed) {
@@ -621,16 +630,16 @@ public class AdvancedSecurityManager {
 
     public boolean isWhitelisted(String playerName) {
         if (!whitelistEnabled) return false;
-        return whitelist.containsKey(playerName.toLowerCase());
+        return whitelist.containsKey(nameKey(playerName));
     }
 
     public void addToWhitelist(String playerName, String reason, String adminName) {
-        whitelist.put(playerName.toLowerCase(), reason);
+        whitelist.put(nameKey(playerName), reason);
         
         if (adminName == null || adminName.isEmpty()) {
             adminName = "Console";
         }
-        whitelistAdmins.put(playerName.toLowerCase(), adminName);
+        whitelistAdmins.put(nameKey(playerName), adminName);
         
         whitelistConfig.set(playerName + ".whitelist", true);
         whitelistConfig.set(playerName + ".date", dateFormat.format(new Date()));
@@ -648,12 +657,12 @@ public class AdvancedSecurityManager {
     }
 
     public void removeFromWhitelist(String playerName, String adminName) {
-        whitelist.remove(playerName.toLowerCase());
+        whitelist.remove(nameKey(playerName));
         
         if (adminName == null || adminName.isEmpty()) {
             adminName = "Console";
         }
-        whitelistAdmins.remove(playerName.toLowerCase());
+        whitelistAdmins.remove(nameKey(playerName));
         
         whitelistConfig.set(playerName + ".whitelist", false);
         whitelistConfig.set(playerName + ".date", dateFormat.format(new Date()));
@@ -675,7 +684,7 @@ public class AdvancedSecurityManager {
     }
 
     public String getWhitelistAdmin(String playerName) {
-        return whitelistAdmins.getOrDefault(playerName.toLowerCase(), "Console");
+        return whitelistAdmins.getOrDefault(nameKey(playerName), "Console");
     }
 
     public Map<String, String> getWhitelistAdmins() {
@@ -699,20 +708,35 @@ public class AdvancedSecurityManager {
         playerActions.remove(playerName);
     }
     
+    /** Violation counts are stored under the player's exact name; staff may type it in any case. */
+    private String violationKey(String playerName) {
+        for (String key : violationCount.keySet()) {
+            if (key.equalsIgnoreCase(playerName)) return key;
+        }
+        return playerName;
+    }
+
     public int getViolationCount(String playerName) {
-        return violationCount.getOrDefault(playerName, 0);
+        return violationCount.getOrDefault(violationKey(playerName), 0);
     }
     
     public void clearViolationCount(String playerName) {
-        violationCount.remove(playerName);
-        lastBanDuration.remove(playerName);
-        plugin.debug("Violation count cleared for: " + playerName);
+        String key = violationKey(playerName);
+        violationCount.remove(key);
+        lastBanDuration.remove(key);
+        plugin.debug("Violation count cleared for: " + key);
+    }
+
+    public void clearAllViolationCounts() {
+        violationCount.clear();
+        lastBanDuration.clear();
     }
     
     public String getLastBanDuration(String playerName) {
-        return lastBanDuration.getOrDefault(playerName, "None");
+        return lastBanDuration.getOrDefault(violationKey(playerName), "None");
     }
     
+    /** A copy: changing it does not change the stored counts. */
     public Map<String, Integer> getAllViolationCounts() {
         return new HashMap<>(violationCount);
     }
@@ -746,8 +770,8 @@ public class AdvancedSecurityManager {
         for (String name : flagsConfig.getKeys(false)) {
             String reason = flagsConfig.getString(name + ".reason", "Flagged");
             String admin = flagsConfig.getString(name + ".admin", "Console");
-            flags.put(name.toLowerCase(), reason);
-            flagAdmins.put(name.toLowerCase(), admin);
+            flags.put(nameKey(name), reason);
+            flagAdmins.put(nameKey(name), admin);
         }
 
         plugin.debug("Flags loaded: " + flags.size() + " players");
@@ -765,7 +789,7 @@ public class AdvancedSecurityManager {
     }
 
     private void checkFlagged(Player player) {
-        String reason = flags.get(player.getName().toLowerCase());
+        String reason = flags.get(nameKey(player.getName()));
         if (reason == null) return;
 
         plugin.debug("Flagged player joined: " + player.getName() + " (" + reason + ")");
@@ -790,12 +814,12 @@ public class AdvancedSecurityManager {
     }
 
     public boolean isFlagged(String playerName) {
-        return flags.containsKey(playerName.toLowerCase());
+        return flags.containsKey(nameKey(playerName));
     }
 
     /** Flags a player for watching. Returns false if another plugin cancelled it. */
     public boolean addFlag(String playerName, String reason, String adminName) {
-        String key = playerName.toLowerCase();
+        String key = nameKey(playerName);
         if (adminName == null || adminName.isEmpty()) adminName = "Console";
 
         PlayerFlaggedEvent event = new PlayerFlaggedEvent(playerName, reason == null ? "" : reason, adminName);
@@ -820,7 +844,7 @@ public class AdvancedSecurityManager {
     }
 
     public void removeFlag(String playerName) {
-        String key = playerName.toLowerCase();
+        String key = nameKey(playerName);
         flags.remove(key);
         flagAdmins.remove(key);
         flagsConfig.set(key, null);
@@ -834,11 +858,11 @@ public class AdvancedSecurityManager {
     }
 
     public String getFlagReason(String playerName) {
-        return flags.getOrDefault(playerName.toLowerCase(), "");
+        return flags.getOrDefault(nameKey(playerName), "");
     }
 
     public String getFlagAdmin(String playerName) {
-        return flagAdmins.getOrDefault(playerName.toLowerCase(), "Console");
+        return flagAdmins.getOrDefault(nameKey(playerName), "Console");
     }
 
     // ----------------------------------------------------------------
@@ -880,7 +904,7 @@ public class AdvancedSecurityManager {
         if (uuidsSection != null) {
             for (String name : uuidsSection.getKeys(false)) {
                 try {
-                    playerUuids.put(name.toLowerCase(), UUID.fromString(uuidsSection.getString(name, "")));
+                    playerUuids.put(nameKey(name), UUID.fromString(uuidsSection.getString(name, "")));
                 } catch (IllegalArgumentException ignored) {
                     // skip a hand-edited or corrupt entry
                 }
@@ -890,7 +914,7 @@ public class AdvancedSecurityManager {
         ConfigurationSection playersSection = ipHistoryConfig.getConfigurationSection("players");
         if (playersSection != null) {
             for (String name : playersSection.getKeys(false)) {
-                playerLastIp.put(name.toLowerCase(), ipHistoryConfig.getString("players." + name));
+                playerLastIp.put(nameKey(name), ipHistoryConfig.getString("players." + name));
             }
         }
 
@@ -902,15 +926,15 @@ public class AdvancedSecurityManager {
 
         Set<String> names = ipHistory.computeIfAbsent(ipAddress, k -> new LinkedHashSet<>());
         names.add(playerName);
-        playerLastIp.put(playerName.toLowerCase(), ipAddress);
+        playerLastIp.put(nameKey(playerName), ipAddress);
 
         // Update only the touched entry (O(1)) instead of rebuilding the whole file each join
         String key = sanitizeIp(ipAddress);
         ipHistoryConfig.set("ips." + key + ".ip", ipAddress);
         ipHistoryConfig.set("ips." + key + ".players", new ArrayList<>(names));
-        ipHistoryConfig.set("players." + playerName.toLowerCase(), ipAddress);
-        playerUuids.put(playerName.toLowerCase(), playerId);
-        ipHistoryConfig.set("uuids." + playerName.toLowerCase(), playerId.toString());
+        ipHistoryConfig.set("players." + nameKey(playerName), ipAddress);
+        playerUuids.put(nameKey(playerName), playerId);
+        ipHistoryConfig.set("uuids." + nameKey(playerName), playerId.toString());
 
         saveIpHistory();
     }
@@ -947,7 +971,7 @@ public class AdvancedSecurityManager {
             if (Bukkit.getBanList(BanList.Type.NAME).isBanned(name)) {
                 bannedNames.add(name);
             } else if (toLookUp.size() < MAX_BAN_LOOKUPS) {
-                toLookUp.put(name, playerUuids.get(name.toLowerCase()));
+                toLookUp.put(name, playerUuids.get(nameKey(name)));
             }
         }
 
@@ -995,7 +1019,7 @@ public class AdvancedSecurityManager {
 
     public String getKnownIp(String playerName) {
         String ip = playerToIP.get(playerName);
-        if (ip == null) ip = playerLastIp.get(playerName.toLowerCase());
+        if (ip == null) ip = playerLastIp.get(nameKey(playerName));
         return ip;
     }
 

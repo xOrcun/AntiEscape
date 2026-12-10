@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.managers;
 
+import java.util.Locale;
 import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -634,7 +635,7 @@ public class DiscordManager {
 
     private String formatLocation(org.bukkit.Location location) {
         if (location == null) return "null";
-        return String.format("%s,%.2f,%.2f,%.2f", 
+        return String.format(Locale.ROOT, "%s,%.2f,%.2f,%.2f", 
             location.getWorld().getName(),
             location.getX(),
             location.getY(),

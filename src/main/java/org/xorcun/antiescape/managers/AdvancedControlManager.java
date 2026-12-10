@@ -89,7 +89,7 @@ public class AdvancedControlManager {
 
     // Opens the SQLite/MySQL history backend if configured. Falls back to YAML on any failure.
     private void initializeDatabase() {
-        String type = plugin.getConfig().getString("storage.type", "yaml").toLowerCase();
+        String type = plugin.getConfig().getString("storage.type", "yaml").toLowerCase(Locale.ROOT);
         if (type.equals("yaml")) {
             useDatabase = false;
             return;
@@ -753,7 +753,7 @@ public class AdvancedControlManager {
         }
 
         for (String name : effectNames) {
-            PotionEffectType type = PotionEffectType.getByName(name.toUpperCase());
+            PotionEffectType type = PotionEffectType.getByName(name.toUpperCase(Locale.ROOT));
             if (type == null) {
                 plugin.debug("Unknown freeze effect (skipped): " + name);
                 continue;
@@ -770,7 +770,7 @@ public class AdvancedControlManager {
             effectNames = Arrays.asList("BLINDNESS", "SLOW");
         }
         for (String name : effectNames) {
-            PotionEffectType type = PotionEffectType.getByName(name.toUpperCase());
+            PotionEffectType type = PotionEffectType.getByName(name.toUpperCase(Locale.ROOT));
             if (type != null) {
                 player.removePotionEffect(type);
             }

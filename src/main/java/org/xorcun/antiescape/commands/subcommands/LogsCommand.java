@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.commands.subcommands;
 
+import java.util.Locale;
 import org.bukkit.entity.Player;
 import org.xorcun.antiescape.AntiEscape;
 import org.xorcun.antiescape.commands.SubCommand;
@@ -64,7 +65,7 @@ public LogsCommand(AntiEscape plugin) {
                 return;
             }
 
-            String logType = args[2].toLowerCase();
+            String logType = args[2].toLowerCase(Locale.ROOT);
             plugin.getLogManager().clearLogs(logType);
             player.sendMessage(plugin.getMessageFileManager().getLangMessage("log-files-cleared").replace("%type%", logType));
             return;
@@ -85,7 +86,7 @@ public LogsCommand(AntiEscape plugin) {
             return getTabCompletions(args[1], "list", "clear", "clear-all");
         } else if (args.length == 3 && args[1].equalsIgnoreCase("clear")) {
             return Arrays.asList("moves", "commands", "chat", "damage", "items", "control", "general").stream()
-                    .filter(s -> s.startsWith(args[2].toLowerCase()))
+                    .filter(s -> s.startsWith(args[2].toLowerCase(Locale.ROOT)))
                     .collect(Collectors.toList());
         }
         return null;

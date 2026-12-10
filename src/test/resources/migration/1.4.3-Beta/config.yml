@@ -1,0 +1,227 @@
+# AntiEscape Plugin Configuration
+# Plugin: https://orcunozturk.com
+
+# Prefix Settings
+prefix: "&6ᴀɴᴛɪᴇѕᴄᴀᴘᴇ &8▸ &7"
+
+# Control Chat Settings
+control-prefix: "&8[&cControl Chat&8]&r &f%player%&7: &f%message%"
+control-spy-format: "&8[&eS:%target%&8] &8[&cControl Chat&8]&r &f%player%&7: &f%message%"
+
+# Location Settings
+control-location: "none"
+control-spawn-location: "none"
+
+# Storage Settings — where control history is saved
+# yaml   = data/control-history.yml (default, zero setup)
+# sqlite = data/antiescape.db (single file, no server needed)
+# mysql  = shared database (recommended for BungeeCord/Velocity networks)
+storage:
+    type: "yaml" # yaml | sqlite | mysql
+    mysql:
+        host: "localhost"
+        port: 3306
+        database: "antiescape"
+        username: "root"
+        password: ""
+
+# Language Settings
+language: "en" # Language selection (en, tr, etc.)
+
+# Debug Settings
+debug: false # Enable/disable debug messages in console (true/false)
+
+# Log Settings
+logging:
+    enabled: true # Enable/disable log system (true/false)
+    
+    # Log file settings
+    files:
+        moves: "logs/antiescape-moves.log" # Movement log file
+        commands: "logs/antiescape-commands.log" # Command log file
+        chat: "logs/antiescape-chat.log" # Chat log file
+        damage: "logs/antiescape-damage.log" # Damage log file
+        items: "logs/antiescape-items.log" # Item log file
+        control: "logs/antiescape-control.log" # Control events log file
+        general: "logs/antiescape-general.log" # General events log file
+    
+    # Log types - each can be enabled/disabled separately
+    log-moves: true # Movement logs (true/false)
+    log-commands: true # Command logs (true/false)
+    log-chat: true # Chat logs (true/false)
+    log-damage: true # Damage logs (true/false)
+    log-items: true # Item logs (true/false)
+    log-control: true # Control events logs (true/false)
+    log-general: true # General events logs (true/false)
+    
+    # Log format settings
+    format:
+        timestamp: true # Include timestamp in logs (true/false)
+        player-info: true # Include player information (true/false)
+        location-info: true # Include location information (true/false)
+        detailed-info: true # Include detailed information (true/false)
+    
+
+# Advanced Control System Settings
+advanced-control:
+    enabled: true # Enable/disable advanced control system (true/false)
+    broadcast-take: true # Announce to all players when someone is put under control (false = silent mode)
+
+    # Predefined interrogation questions for /control ask <player> [number]
+    questions:
+        - "&eWhich client or mod menu are you using?"
+        - "&eShare your screen right now."
+        - "&eWhy did you attack that player?"
+        - "&eHow long have you been using cheats?"
+    
+    # Control time limits
+    time-limits:
+        enabled: true # Enable control time limits (true/false)
+        max-duration: 3600 # Maximum control duration in seconds (1 hour)
+        warning-time: 300 # Warning time before auto-release (5 minutes)
+        auto-release: true # Auto-release when time limit is reached (true/false)
+    
+    # Control history
+    history:
+        enabled: true # Enable control history tracking (true/false)
+        max-entries: 1000 # Maximum history entries per player
+        save-to-file: true # Save history to file (true/false)
+        history-file: "data/control-history.yml" # History file path
+    
+    # Control statistics
+    statistics:
+        enabled: true # Enable control statistics (true/false)
+        track-duration: true # Track control durations (true/false)
+        track-escapes: true # Track escape attempts (true/false)
+        track-controllers: true # Track controller activity (true/false)
+    
+    # Control notes system
+    notes:
+        enabled: true # Enable control notes system (true/false)
+        max-notes: 10 # Maximum notes per player
+        note-length: 200 # Maximum note length
+    
+    # Control notifications
+    notifications:
+        enabled: true # Enable advanced notifications (true/false)
+        action-bar: true # Show action bar notifications (true/false)
+        title: true # Show title notifications (true/false)
+        sound: true # Play sound effects (true/false)
+        bossbar: true # Show a countdown boss bar to the controlled player (requires time-limits)
+        # Sound effect names (Bukkit sound keys). Change to any valid sound your server version supports.
+        sounds:
+            control-start: "entity.enderdragon.growl" # Played when control starts
+            control-warning: "block.note_block.pling" # Played on the time-limit warning
+            control-end: "entity.player.levelup" # Played when control ends
+
+    # Freeze visual effects applied to the controlled player (cosmetic; movement is already blocked)
+    freeze-effects:
+        enabled: true # Apply potion effects while under control (true/false)
+        amplifier: 5 # Effect strength (0-based); higher = stronger
+        effects: # Potion effect names (e.g. BLINDNESS, SLOW, DARKNESS). Unknown names are skipped.
+            - "BLINDNESS"
+            - "SLOW"
+
+# Advanced Security System Settings
+advanced-security:
+    enabled: true # Enable/disable advanced security system (true/false)
+    
+    # IP Address Control
+    ip-control:
+        enabled: true # Enable IP address control (true/false)
+        check-on-join: true # Check IP on player join (true/false)
+        max-accounts-per-ip: 3 # Maximum accounts per IP address
+        # Country blocking (ISO 3166-1 alpha-2 codes, e.g. US, TR, DE). Resolved via ip-api.com.
+        # Leave both empty to disable. If allowed-countries is set, only those are permitted.
+        blocked-countries: [] # Connections from these countries trigger a security violation
+        allowed-countries: [] # If non-empty, ONLY these countries are allowed
+
+    # VPN/Proxy Detection (uses ip-api.com — free, no API key required, HTTP only)
+    vpn-detection:
+        enabled: false # Enable VPN/Proxy detection (true/false)
+        api-key: "" # Unused (ip-api.com free tier needs no key); kept for backward compatibility
+        block-vpn: false # Block VPN/Proxy connections (true/false)
+        warn-vpn: false # Warn about VPN/Proxy usage (true/false)
+        allowed-vpn: [] # List of allowed VPN providers
+
+    # Ban evasion detection: warn staff when a joining player shares an IP with a banned account
+    ban-evasion:
+        enabled: true # Warn online staff about possible ban evasion (uses the vanilla name ban list)
+    
+    # Suspicious Activity Detection
+    suspicious-activity:
+        enabled: true # Enable suspicious activity detection (true/false)
+        rapid-movement: true # Detect rapid movement patterns (true/false)
+        rapid-commands: true # Detect rapid command usage (true/false)
+        rapid-chat: true # Detect rapid chat messages (true/false)
+        rapid-combat: true # Detect rapid combat actions (true/false)
+        threshold: 5 # Number of actions before flagging as suspicious
+        time-window: 10 # Time window in seconds for suspicious activity
+    
+    # Auto Ban System
+    auto-ban:
+        enabled: true # Enable automatic ban system (true/false)
+        escape-attempts: 1 # Number of escape attempts before auto-ban (Recommended: 1)
+        suspicious-activity: 5 # Number of suspicious activities before auto-ban
+        
+        # Normal ban settings (for security violations)
+        normal-ban:
+            duration: "1d" # Ban duration for normal violations (1d, 1w, 1mo, 1y, permanent)
+            reason: "Security violation detected" # Ban reason for normal violations
+        
+        # Escape ban settings (when player quits during control)
+        escape-ban:
+            duration: "7d" # Ban duration for escape attempts (1d, 1w, 1mo, 1y, permanent)
+            reason: "Escape attempt during control" # Ban reason for escape attempts
+        
+        # Ban command template
+        ban-command: "tempban %player% %duration% %reason%" # Available variables: %player%, %duration%, %reason%
+        
+        permanent-format: "permanent" # Permanent ban format for your ban plugin (permanent, perm, -1, 0, infinity, forever)
+        
+        # Advanced auto-ban settings
+        notify-admins: true # Notify all online admins when auto-ban occurs
+        log-to-console: true # Log auto-ban actions to console
+        discord-webhook: true # Send Discord webhook for auto-ban events
+        
+        # Control command spam protection
+        control-spam-cooldown: 5 # Cooldown in seconds for /control take and /control end
+        
+        # Ban escalation (increase ban duration for repeat offenders)
+        escalation:
+            enabled: true # Enable ban duration escalation
+            multiplier: 2 # Multiply ban duration for each violation
+            max-duration: "1m" # Maximum ban duration (1m = 1 month, 1y = 1 year)
+    
+    # Whitelist System
+    whitelist:
+        enabled: true # Enable whitelist system (true/false)
+        bypass-security: true # Whitelisted players bypass security checks (true/false)
+        bypass-control: false # Whitelisted players can't be controlled (true/false)
+        whitelist-file: "data/whitelist.yml" # Whitelist file path
+    
+    # Security Logging
+    security-logging:
+        enabled: true # Enable security logging (true/false)
+        log-suspicious: true # Log suspicious activities (true/false)
+        log-vpn: true # Log VPN detections (true/false)
+        log-ip-changes: true # Log IP address changes (true/false)
+        security-file: "logs/security.log" # Security log file path
+
+# Permission Settings
+permissions:
+    general: antiescape.general
+    chat: antiescape.chat
+    update-notify: antiescape.update.notify
+
+# BungeeCord / Velocity cross-server staff alerts
+# When enabled, auto-ban, ban-evasion and flagged-join alerts are relayed to staff on all servers.
+# Requires the "BungeeCord" messaging channel (enabled by default on Bungee/Velocity).
+bungeecord:
+    enabled: false
+
+# Update Settings
+check-update: true
+
+# Plugin Version
+version: 1.4.3-Beta

@@ -116,7 +116,7 @@ public class AntiEscape extends JavaPlugin {
     public void debug(String message) {
         if (debugEnabled) {
             String language = getConfig().getString("language", "en");
-            Bukkit.getConsoleSender().sendMessage("§8[§eAntiEscape§8] §f[" + language.toUpperCase() + "] " + message);
+            Bukkit.getConsoleSender().sendMessage("§8[§eAntiEscape§8] §f[" + language.toUpperCase(Locale.ROOT) + "] " + message);
         }
     }
 

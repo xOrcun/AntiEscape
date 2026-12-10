@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.commands.subcommands;
 
+import java.util.Locale;
 import org.bukkit.entity.Player;
 import org.xorcun.antiescape.AntiEscape;
 import org.xorcun.antiescape.commands.SubCommand;
@@ -36,9 +37,9 @@ public ViolationsCommand(AntiEscape plugin) {
     public void perform(Player player, String[] args) {
         if (args.length > 1 && isArg(args[1], "clear")) {
             if (args.length == 3) {
-                plugin.getAdvancedSecurityManager().getAllViolationCounts().remove(args[2].toLowerCase());
+                plugin.getAdvancedSecurityManager().clearViolationCount(args[2]);
             } else {
-                plugin.getAdvancedSecurityManager().getAllViolationCounts().clear();
+                plugin.getAdvancedSecurityManager().clearAllViolationCounts();
             }
             player.sendMessage(plugin.getMessageFileManager().getLangMessage("violations-cleared").replace("%player%", args.length == 3 ? args[2] : "All Players"));
             return;
@@ -90,7 +91,7 @@ public ViolationsCommand(AntiEscape plugin) {
             List<String> completions = getTabCompletions(args[1], "clear");
             completions.addAll(org.bukkit.Bukkit.getOnlinePlayers().stream()
                     .map(Player::getName)
-                    .filter(name -> name.toLowerCase().startsWith(args[1].toLowerCase()))
+                    .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT)))
                     .collect(java.util.stream.Collectors.toList()));
             return completions;
         }

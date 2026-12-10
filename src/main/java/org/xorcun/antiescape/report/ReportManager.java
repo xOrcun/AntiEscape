@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.report;
 
+import java.util.Locale;
 import org.xorcun.antiescape.util.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -153,10 +154,10 @@ public class ReportManager implements Listener, TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            String prefix = args[0].toLowerCase();
+            String prefix = args[0].toLowerCase(Locale.ROOT);
             return Bukkit.getOnlinePlayers().stream()
                     .map(Player::getName)
-                    .filter(name -> !name.equals(sender.getName()) && name.toLowerCase().startsWith(prefix))
+                    .filter(name -> !name.equals(sender.getName()) && name.toLowerCase(Locale.ROOT).startsWith(prefix))
                     .collect(Collectors.toList());
         }
         return Collections.emptyList();

@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.commands;
 
+import java.util.Locale;
 import org.bukkit.entity.Player;
 import org.xorcun.antiescape.AntiEscape;
 
@@ -41,15 +42,15 @@ public abstract class SubCommand {
         List<String> completions = new java.util.ArrayList<>();
         for (String key : internalKeys) {
             // Check the internal key itself (e.g., "add")
-            if (key.toLowerCase().startsWith(input.toLowerCase())) {
-                completions.add(key.toLowerCase());
+            if (key.toLowerCase(Locale.ROOT).startsWith(input.toLowerCase(Locale.ROOT))) {
+                completions.add(key.toLowerCase(Locale.ROOT));
             }
             // Check localized aliases
             List<String> aliases = plugin.getMessageFileManager().getLangMessageListNoPrefix("sub-arguments." + key);
             if (aliases != null) {
                 for (String alias : aliases) {
-                    if (alias.toLowerCase().startsWith(input.toLowerCase()) && !completions.contains(alias.toLowerCase())) {
-                        completions.add(alias.toLowerCase());
+                    if (alias.toLowerCase(Locale.ROOT).startsWith(input.toLowerCase(Locale.ROOT)) && !completions.contains(alias.toLowerCase(Locale.ROOT))) {
+                        completions.add(alias.toLowerCase(Locale.ROOT));
                     }
                 }
             }

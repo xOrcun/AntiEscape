@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.integrations;
 
+import java.util.Locale;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -74,7 +75,7 @@ public final class FlagTracker {
         this.windowMillis = Math.max(1, windowSeconds) * 1000L;
         this.cooldownMillis = Math.max(0, cooldownSeconds) * 1000L;
         Set<String> set = new HashSet<>();
-        for (String s : ignored) set.add(s.trim().toLowerCase());
+        for (String s : ignored) set.add(s.trim().toLowerCase(Locale.ROOT));
         this.ignoredChecks = set;
     }
 
@@ -84,7 +85,7 @@ public final class FlagTracker {
      */
     public Alert record(UUID playerId, String playerName, String provider, String check, long now) {
         if (check == null || check.isEmpty()) check = "Unknown";
-        if (ignoredChecks.contains(check.toLowerCase())) return null;
+        if (ignoredChecks.contains(check.toLowerCase(Locale.ROOT))) return null;
 
         Deque<Hit> deque = hits.computeIfAbsent(playerId, k -> new ArrayDeque<>());
         synchronized (deque) {

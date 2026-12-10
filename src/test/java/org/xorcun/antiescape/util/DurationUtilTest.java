@@ -1,65 +1,60 @@
 package org.xorcun.antiescape.util;
 
-/**
- * Framework-free self-check for DurationUtil (the ban-duration money path).
- * Run: javac DurationUtil.java DurationUtilTest.java && java org.xorcun.antiescape.util.DurationUtilTest
- * Exits non-zero on the first failed check.
- */
-public class DurationUtilTest {
+import org.junit.jupiter.api.Test;
 
-    private static int checks = 0;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-    private static void check(boolean condition, String label) {
-        checks++;
-        if (!condition) {
-            System.out.println("FAIL: " + label);
-            System.exit(1);
-        }
+/** Ban durations: escalation, units and comparisons. */
+class DurationUtilTest {
+
+    @Test
+    void permanentDurations() {
+        assertTrue(DurationUtil.isPermanentDuration("permanent"));
+        assertTrue(DurationUtil.isPermanentDuration("perm"));
+        assertTrue(DurationUtil.isPermanentDuration("0"));
+        assertTrue(DurationUtil.isPermanentDuration("forever"));
+        assertFalse(DurationUtil.isPermanentDuration("1d"));
+        assertFalse(DurationUtil.isPermanentDuration(null));
     }
 
-    private static void eq(Object actual, Object expected, String label) {
-        check(expected.equals(actual), label + " (expected " + expected + ", got " + actual + ")");
+    @Test
+    void escalationMultipliesPerViolation() {
+        assertEquals("1d", DurationUtil.escalateDuration("1d", 1, 2));
+        assertEquals("2d", DurationUtil.escalateDuration("1d", 2, 2));
+        assertEquals("4d", DurationUtil.escalateDuration("1d", 3, 2));
+        assertEquals("4w", DurationUtil.escalateDuration("2w", 2, 2));
+        assertEquals("3mo", DurationUtil.escalateDuration("1mo", 2, 3));
+        assertEquals("2m", DurationUtil.escalateDuration("1m", 2, 2));
+        assertEquals("permanent", DurationUtil.escalateDuration("permanent", 5, 2));
     }
 
-    public static void main(String[] args) {
-        // isPermanentDuration
-        check(DurationUtil.isPermanentDuration("permanent"), "permanent");
-        check(DurationUtil.isPermanentDuration("perm"), "perm");
-        check(DurationUtil.isPermanentDuration("0"), "0 is permanent");
-        check(DurationUtil.isPermanentDuration("forever"), "forever");
-        check(!DurationUtil.isPermanentDuration("1d"), "1d not permanent");
-        check(!DurationUtil.isPermanentDuration(null), "null not permanent");
+    @Test
+    void unitsToSeconds() {
+        assertEquals(86400L, DurationUtil.toSeconds(1, "d"));
+        assertEquals(3600L, DurationUtil.toSeconds(1, "h"));
+        assertEquals(1209600L, DurationUtil.toSeconds(2, "w"));
+        // "m" means month, not minute (regression guard for the old bug)
+        assertEquals(2592000L, DurationUtil.toSeconds(1, "m"));
+        assertEquals(2592000L, DurationUtil.toSeconds(1, "mo"));
+    }
 
-        // escalateDuration: base * multiplier^(violation-1)
-        eq(DurationUtil.escalateDuration("1d", 1, 2), "1d", "escalate v1");
-        eq(DurationUtil.escalateDuration("1d", 2, 2), "2d", "escalate v2");
-        eq(DurationUtil.escalateDuration("1d", 3, 2), "4d", "escalate v3");
-        eq(DurationUtil.escalateDuration("2w", 2, 2), "4w", "escalate weeks");
-        eq(DurationUtil.escalateDuration("1mo", 2, 3), "3mo", "escalate months (mo)");
-        eq(DurationUtil.escalateDuration("1m", 2, 2), "2m", "escalate months (m)");
-        eq(DurationUtil.escalateDuration("permanent", 5, 2), "permanent", "escalate permanent");
+    @Test
+    void compareDurations() {
+        assertTrue(DurationUtil.isDurationLonger("2d", "1d"));
+        assertFalse(DurationUtil.isDurationLonger("1d", "2d"));
+        assertTrue(DurationUtil.isDurationLonger("permanent", "1y"));
+        assertFalse(DurationUtil.isDurationLonger("1d", "permanent"));
+        // 40 days exceeds a one-month cap, 20 days does not
+        assertTrue(DurationUtil.isDurationLonger("40d", "1m"));
+        assertFalse(DurationUtil.isDurationLonger("20d", "1m"));
+    }
 
-        // toSeconds — "m" means MONTH (regression guard for the old minute bug)
-        eq(DurationUtil.toSeconds(1, "d"), 86400L, "1 day");
-        eq(DurationUtil.toSeconds(1, "h"), 3600L, "1 hour");
-        eq(DurationUtil.toSeconds(2, "w"), 1209600L, "2 weeks");
-        eq(DurationUtil.toSeconds(1, "m"), 2592000L, "1 month via m");
-        eq(DurationUtil.toSeconds(1, "mo"), 2592000L, "1 month via mo");
-
-        // isDurationLonger
-        check(DurationUtil.isDurationLonger("2d", "1d"), "2d > 1d");
-        check(!DurationUtil.isDurationLonger("1d", "2d"), "1d !> 2d");
-        check(DurationUtil.isDurationLonger("permanent", "1y"), "permanent > 1y");
-        check(!DurationUtil.isDurationLonger("1d", "permanent"), "1d !> permanent");
-        // 40 days (3.456M s) exceeds a 1-month (2.592M s) cap; 20 days does not
-        check(DurationUtil.isDurationLonger("40d", "1m"), "40d > 1m month");
-        check(!DurationUtil.isDurationLonger("20d", "1m"), "20d !> 1m month");
-
-        // parsing helpers
-        eq(DurationUtil.getDurationValue("64d"), 64, "value 64d");
-        eq(DurationUtil.getDurationUnit("64d"), "d", "unit 64d");
-        eq(DurationUtil.getDurationUnit("1mo"), "mo", "unit 1mo");
-
-        System.out.println("All " + checks + " DurationUtil checks passed.");
+    @Test
+    void parsing() {
+        assertEquals(64, DurationUtil.getDurationValue("64d"));
+        assertEquals("d", DurationUtil.getDurationUnit("64d"));
+        assertEquals("mo", DurationUtil.getDurationUnit("1mo"));
     }
 }

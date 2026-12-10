@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.commands.subcommands;
 
+import java.util.Locale;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.xorcun.antiescape.AntiEscape;
@@ -58,7 +59,7 @@ public WhitelistCommand(AntiEscape plugin) {
                 reason.append(plugin.getMessageFileManager().getLangMessageNoPrefix("no-prefix.no-reason"));
             }
 
-            if (plugin.getAdvancedSecurityManager().getWhitelist().containsKey(targetName.toLowerCase())) {
+            if (plugin.getAdvancedSecurityManager().getWhitelist().containsKey(targetName.toLowerCase(Locale.ROOT))) {
                 player.sendMessage(plugin.getMessageFileManager().getLangMessage("advanced-security-whitelist-already").replace("%player%", targetName));
                 return;
             }
@@ -75,7 +76,7 @@ public WhitelistCommand(AntiEscape plugin) {
             }
 
             String targetName = args[2];
-            if (!plugin.getAdvancedSecurityManager().getWhitelist().containsKey(targetName.toLowerCase())) {
+            if (!plugin.getAdvancedSecurityManager().getWhitelist().containsKey(targetName.toLowerCase(Locale.ROOT))) {
                 player.sendMessage(plugin.getMessageFileManager().getLangMessage("advanced-security-whitelist-not-found").replace("%player%", targetName));
                 return;
             }
@@ -113,12 +114,12 @@ public WhitelistCommand(AntiEscape plugin) {
             return getTabCompletions(args[1], "add", "remove", "list");
         } else if (args.length == 3 && isArg(args[1], "remove")) {
             return new ArrayList<>(plugin.getAdvancedSecurityManager().getWhitelist().keySet()).stream()
-                    .filter(s -> s.toLowerCase().startsWith(args[2].toLowerCase()))
+                    .filter(s -> s.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT)))
                     .collect(Collectors.toList());
         } else if (args.length == 3 && isArg(args[1], "add")) {
             return Bukkit.getOnlinePlayers().stream()
                     .map(Player::getName)
-                    .filter(s -> s.toLowerCase().startsWith(args[2].toLowerCase()))
+                    .filter(s -> s.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT)))
                     .collect(Collectors.toList());
         }
         return null;

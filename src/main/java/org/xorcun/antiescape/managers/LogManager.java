@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.managers;
 
+import java.util.Locale;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.xorcun.antiescape.AntiEscape;
@@ -133,7 +134,7 @@ public class LogManager {
     public void logDamage(Player attacker, Player victim, double damage) {
         if (!isLoggingEnabled() || !isLogTypeEnabled("damage")) return;
         logExecutor.submit(() -> {
-            String message = String.format("[DAMAGE] %s attacked %s for %.2f damage", 
+            String message = String.format(Locale.ROOT, "[DAMAGE] %s attacked %s for %.2f damage", 
                 attacker.getName(), 
                 victim.getName(), 
                 damage);
@@ -271,7 +272,7 @@ public class LogManager {
 
     private String formatLocation(Location location) {
         if (location == null) return "null";
-        return String.format("%s,%.2f,%.2f,%.2f", 
+        return String.format(Locale.ROOT, "%s,%.2f,%.2f,%.2f", 
             location.getWorld().getName(),
             location.getX(),
             location.getY(),

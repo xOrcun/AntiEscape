@@ -1,5 +1,6 @@
 package org.xorcun.antiescape.commands.subcommands;
 
+import java.util.Locale;
 import org.bukkit.entity.Player;
 import org.xorcun.antiescape.AntiEscape;
 import org.xorcun.antiescape.commands.SubCommand;
@@ -69,7 +70,7 @@ public SuspiciousCommand(AntiEscape plugin) {
             List<String> completions = getTabCompletions(args[1], "clear");
             completions.addAll(org.bukkit.Bukkit.getOnlinePlayers().stream()
                     .map(Player::getName)
-                    .filter(name -> name.toLowerCase().startsWith(args[1].toLowerCase()))
+                    .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT)))
                     .collect(java.util.stream.Collectors.toList()));
             return completions;
         }
