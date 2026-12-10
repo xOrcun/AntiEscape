@@ -1,0 +1,68 @@
+package org.xorcun.antiescape;
+
+import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import org.bukkit.OfflinePlayer;
+
+/**
+ * PlaceholderAPI expansion. Only instantiated/registered when PlaceholderAPI is present,
+ * so the plugin still works on servers without it.
+ *
+ * Placeholders:
+ *   %antiescape_controlled%       -> Yes/No, is the player currently under control
+ *   %antiescape_whitelisted%      -> Yes/No, is the player security-whitelisted
+ *   %antiescape_violations%       -> security violation count
+ *   %antiescape_suspicious%       -> suspicious activity count
+ *   %antiescape_escape_attempts%  -> escape attempts during current control
+ */
+public class AntiEscapePlaceholders extends PlaceholderExpansion {
+
+    private final AntiEscape plugin;
+
+    public AntiEscapePlaceholders(AntiEscape plugin) {
+        this.plugin = plugin;
+    }
+
+    @Override
+    public String getIdentifier() {
+        return "antiescape";
+    }
+
+    @Override
+    public String getAuthor() {
+        return "xOrcun";
+    }
+
+    @Override
+    public String getVersion() {
+        return plugin.getDescription().getVersion();
+    }
+
+    @Override
+    public boolean persist() {
+        return true;
+    }
+
+    @Override
+    public String onRequest(OfflinePlayer player, String params) {
+        if (player == null) return "";
+
+        String yes = plugin.getMessageFileManager().getLangMessageNoPrefix("no-prefix.yes");
+        String no = plugin.getMessageFileManager().getLangMessageNoPrefix("no-prefix.no");
+        String name = player.getName();
+
+        switch (params.toLowerCase()) {
+            case "controlled":
+                return plugin.getAdvancedControlManager().isPlayerControlled(player.getUniqueId()) ? yes : no;
+            case "whitelisted":
+                return (name != null && plugin.getAdvancedSecurityManager().isWhitelisted(name)) ? yes : no;
+            case "violations":
+                return name == null ? "0" : String.valueOf(plugin.getAdvancedSecurityManager().getViolationCount(name));
+            case "suspicious":
+                return name == null ? "0" : String.valueOf(plugin.getAdvancedSecurityManager().getSuspiciousActivityCount(name));
+            case "escape_attempts":
+                return String.valueOf(plugin.getAdvancedControlManager().getEscapeAttempts(player.getUniqueId()));
+            default:
+                return null;
+        }
+    }
+}

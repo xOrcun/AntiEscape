@@ -1,0 +1,112 @@
+[CENTER]
+[SIZE=7][B]🛡️ AntiEscape[/B][/SIZE]
+[SIZE=4][I]Player Control · Interrogation · Anti-Cheat Security Suite[/I][/SIZE]
+
+[IMG]https://REPLACE-WITH-YOUR-BANNER.png[/IMG]
+[/CENTER]
+
+Catch cheaters, interrogate them, and shut down alts, VPNs and ban evaders — all from one plugin. [B]AntiEscape[/B] freezes a suspect, isolates them in a private staff chat, lets you inspect their inventory and capture evidence, and auto-bans anyone who logs out to escape.
+
+Built for serious staff teams. Fully configurable. [B]English + Turkish.[/B]
+
+[CENTER]────────────────────────────────────────[/CENTER]
+
+[SIZE=6][B]📸 Preview[/B][/SIZE]
+[SIZE=2][I](Replace the images below with your own — paste [ICODE][IMG]url[/IMG][/ICODE] or drag & drop attachments into your thread.)[/I][/SIZE]
+
+[CENTER]
+[IMG]https://REPLACE-WITH-YOUR-SCREENSHOT-1.png[/IMG]
+[B]Taking a suspect into control[/B]
+
+[IMG]https://REPLACE-WITH-YOUR-SCREENSHOT-2.png[/IMG]
+[B]Private interrogation chat[/B]
+
+[IMG]https://REPLACE-WITH-YOUR-SCREENSHOT-3.png[/IMG]
+[B]Read-only inventory viewer (/control gui)[/B]
+
+[IMG]https://REPLACE-WITH-YOUR-SCREENSHOT-4.png[/IMG]
+[B]Boss-bar countdown & Discord webhook[/B]
+[/CENTER]
+
+[CENTER]────────────────────────────────────────[/CENTER]
+
+[SIZE=6][B]⭐ Why AntiEscape?[/B][/SIZE]
+[LIST]
+[*]One tool for the whole interrogation flow — no juggling plugins
+[*]Real anti-alt & anti-ban-evasion, not just a freeze command
+[*]Works standalone OR across your whole BungeeCord/Velocity network
+[*]Discord, PlaceholderAPI, SQLite/MySQL support out of the box
+[*]Every message editable — English & Turkish included
+[/LIST]
+
+[CENTER]────────────────────────────────────────[/CENTER]
+
+[SIZE=6][B]🔒 Control & Interrogation[/B][/SIZE]
+[LIST]
+[*][B]Full control[/B] — freeze movement, teleport, flight, drops, commands and combat instantly
+[*][B]Lightweight freeze[/B] — pin a player in place, chat stays free
+[*][B]Private control chat[/B] with a spy view for other staff
+[*][B]Inventory viewer[/B] — read-only look at inventory, armor & off-hand
+[*][B]Evidence snapshots[/B] to file — inventory, location, health, IP
+[*][B]Preset interrogation questions[/B]
+[*][B]Session transfer[/B] to another staff member
+[*][B]Time limits[/B] with boss-bar countdown & auto-release
+[*][B]Notes, history & statistics[/B] per player
+[/LIST]
+
+[SIZE=6][B]🛡️ Security & Anti-Alt[/B][/SIZE]
+[LIST]
+[*][B]Persistent IP history[/B] — survives restarts
+[*][B]Alt detection[/B] — list every account sharing an IP
+[*][B]Ban-evasion alerts[/B] when a new account shares a banned player's IP
+[*][B]Real VPN / proxy detection[/B] via ip-api.com (free, no API key)
+[*][B]Country allow-list / block-list[/B]
+[*][B]Watch flags[/B] — get alerted when a flagged player rejoins
+[*][B]Suspicious-activity detection[/B] (movement / commands / chat / combat)
+[*][B]Auto-ban with escalation[/B] for repeat offenders
+[*][B]Whitelist[/B] for trusted players
+[/LIST]
+
+[SIZE=6][B]🔗 Integrations & Storage[/B][/SIZE]
+[LIST]
+[*][B]Storage:[/B] YAML · SQLite (zero setup) · MySQL (for networks)
+[*][B]BungeeCord / Velocity[/B] cross-server staff alerts
+[*][B]Discord webhooks[/B] with fully customizable embeds
+[*][B]PlaceholderAPI[/B] + bStats + built-in update checker
+[/LIST]
+
+[CENTER]────────────────────────────────────────[/CENTER]
+
+[SIZE=6][B]🎮 Key Commands[/B][/SIZE]
+[SIZE=2]Main command: [ICODE]/control[/ICODE] · aliases: [ICODE]/anti[/ICODE] [ICODE]/ae[/ICODE][/SIZE]
+[CODE]
+/control take <player>        Put a player under control
+/control end <player> [ban]   Release or ban
+/control freeze <player>      Lightweight freeze
+/control gui <player>         View inventory (read-only)
+/control evidence <player>    Save an evidence snapshot
+/control ask <player> [n]     Send a preset question
+/control ip <player/ip>       Show accounts sharing an IP
+/control flag <player>        Flag a player for watching
+[/CODE]
+[SIZE=2]Permission for staff commands: [ICODE]antiescape.general[/ICODE][/SIZE]
+
+[CENTER]────────────────────────────────────────[/CENTER]
+
+[SIZE=6][B]📋 Requirements[/B][/SIZE]
+[LIST]
+[*]Spigot / Paper / Bukkit [B]1.16+[/B]
+[*][B]Java 8+[/B]
+[*]Optional: PlaceholderAPI, MySQL (for networks)
+[/LIST]
+
+[CENTER]────────────────────────────────────────[/CENTER]
+
+[SIZE=6][B]🔗 Links[/B][/SIZE]
+[LIST]
+[*][B]GitHub:[/B] [URL]https://github.com/xOrcun/AntiEscape[/URL]
+[*][B]Discord:[/B] [URL]https://orcunozturk.com/discord[/URL]
+[*][B]Website:[/B] [URL]https://orcunozturk.com[/URL]
+[/LIST]
+
+[CENTER][SIZE=4][B]⭐ If you like it, drop a star & join the Discord! ⭐[/B][/SIZE][/CENTER]

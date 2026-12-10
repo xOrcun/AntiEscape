@@ -7,8 +7,11 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.*;
 import org.xorcun.antiescape.AntiEscape;
+import org.xorcun.antiescape.ControlGuiHolder;
 
 import java.util.Map;
 import java.util.UUID;
@@ -67,6 +70,19 @@ public class ControlListener implements Listener {
     public void onPlayerMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
         UUID uuid = player.getUniqueId();
+
+        // Lightweight freeze: pin position but allow looking around (and chat/commands stay free)
+        if (plugin.getFrozenMap().containsKey(uuid)) {
+            Location from = event.getFrom();
+            Location to = event.getTo();
+            if (to != null && (from.getX() != to.getX() || from.getY() != to.getY() || from.getZ() != to.getZ())) {
+                Location frozen = plugin.getFrozenMap().get(uuid);
+                event.setTo(new Location(frozen.getWorld(), frozen.getX(), frozen.getY(), frozen.getZ(),
+                        to.getYaw(), to.getPitch()));
+            }
+            return;
+        }
+
         boolean isControlled = plugin.getControlStatusMap().getOrDefault(uuid, false);
 
         if (isControlled) {
@@ -206,9 +222,25 @@ public class ControlListener implements Listener {
     }
 
     @EventHandler
+    public void onInventoryClick(InventoryClickEvent event) {
+        if (event.getInventory().getHolder() instanceof ControlGuiHolder) {
+            event.setCancelled(true); // read-only spy view
+        }
+    }
+
+    @EventHandler
+    public void onInventoryDrag(InventoryDragEvent event) {
+        if (event.getInventory().getHolder() instanceof ControlGuiHolder) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         UUID playerUUID = player.getUniqueId();
+
+        plugin.getFrozenMap().remove(playerUUID);
 
         if (plugin.getControlStatusMap().containsKey(playerUUID)) {
             UUID controllerUUID = plugin.getControllerMap().get(playerUUID);
@@ -221,9 +253,11 @@ public class ControlListener implements Listener {
                     plugin.getAdvancedControlManager().endControlSession(player, true);
                 } else {
                     plugin.getAdvancedControlManager().addEscapeToHistory(controllerUUID, player.getName());
+                    plugin.getAdvancedControlManager().releaseSession(playerUUID);
                 }
             } else {
                 plugin.getAdvancedControlManager().addEscapeToHistory(null, player.getName());
+                plugin.getAdvancedControlManager().releaseSession(playerUUID);
             }
 
             if (controllerUUID != null) {

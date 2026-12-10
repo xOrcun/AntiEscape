@@ -6,11 +6,12 @@ import org.xorcun.antiescape.AntiEscape;
 import org.xorcun.antiescape.commands.SubCommand;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class IpCommand extends SubCommand {
 
-public IpCommand(AntiEscape plugin) {
+    public IpCommand(AntiEscape plugin) {
         super(plugin);
     }
 
@@ -21,12 +22,12 @@ public IpCommand(AntiEscape plugin) {
 
     @Override
     public String getDescription() {
-        return "Check players associated with an IP address";
+        return "Show accounts sharing an IP (accepts a player name or an IP address)";
     }
 
     @Override
     public String getSyntax() {
-        return "/control ip <ip>";
+        return "/control ip <player/ip>";
     }
 
     @Override
@@ -41,22 +42,28 @@ public IpCommand(AntiEscape plugin) {
             return;
         }
 
-        String ipAddress = args[1];
-        List<String> playersOnIP = plugin.getAdvancedSecurityManager().getPlayersOnIP(ipAddress);
+        // Accept either a player name (resolve to their known IP) or a literal IP address
+        String arg = args[1];
+        String knownIp = plugin.getAdvancedSecurityManager().getKnownIp(arg);
+        String ipAddress = (knownIp != null) ? knownIp : arg;
+
+        Set<String> accounts = plugin.getAdvancedSecurityManager().getAccountsForIp(ipAddress);
 
         List<String> ipMessages = plugin.getMessageFileManager().getLangMessageList("ip-info-list");
         for (String message : ipMessages) {
-            String formattedMessage = message
+            player.sendMessage(message
                     .replace("%ip%", ipAddress)
-                    .replace("%count%", String.valueOf(playersOnIP.size()));
-            player.sendMessage(formattedMessage);
+                    .replace("%count%", String.valueOf(accounts.size())));
         }
 
-        if (playersOnIP.isEmpty()) {
+        if (accounts.isEmpty()) {
             player.sendMessage(plugin.getMessageFileManager().getLangMessage("ip-no-players"));
         } else {
-            for (String playerName : playersOnIP) {
-                player.sendMessage("§7- §f" + playerName);
+            for (String name : accounts) {
+                boolean isOnline = Bukkit.getPlayerExact(name) != null;
+                String tag = plugin.getMessageFileManager().getLangMessageNoPrefix(
+                        isOnline ? "ip-online" : "ip-offline");
+                player.sendMessage("§7- §f" + name + " " + tag);
             }
         }
     }
@@ -64,7 +71,6 @@ public IpCommand(AntiEscape plugin) {
     @Override
     public List<String> getSubcommandArguments(Player player, String[] args) {
         if (args.length == 2) {
-            // Note: Returning player names here as a fallback, but in reality, entering an IP is expected.
             return Bukkit.getOnlinePlayers().stream()
                     .map(Player::getName)
                     .filter(name -> name.toLowerCase().startsWith(args[1].toLowerCase()))
@@ -73,8 +79,3 @@ public IpCommand(AntiEscape plugin) {
         return null;
     }
 }
-
-
-
-
-

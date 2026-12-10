@@ -1,22 +1,31 @@
 package org.xorcun.antiescape.managers;
 
+import org.bukkit.BanList;
 import org.bukkit.Bukkit;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.xorcun.antiescape.AntiEscape;
+import org.xorcun.antiescape.util.DurationUtil;
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
 import java.text.SimpleDateFormat;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
-import java.util.Random;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class AdvancedSecurityManager {
@@ -26,8 +35,21 @@ public class AdvancedSecurityManager {
     private final Map<String, Integer> suspiciousActivityCount;
     private final Map<String, List<Long>> playerActions;
     private final Map<String, Boolean> vpnCache;
+    private final Map<String, String> ipToCountry;
     private final Map<String, String> whitelist;
-    private final Map<String, String> whitelistAdmins; 
+    private final Map<String, String> whitelistAdmins;
+
+    // Watch flags — mark a suspicious (but not bannable) player; staff is alerted when they join
+    private final Map<String, String> flags;        // lowercase name -> reason
+    private final Map<String, String> flagAdmins;   // lowercase name -> admin who flagged
+    private File flagsFile;
+    private FileConfiguration flagsConfig;
+
+    // Persistent IP history (survives restarts) — powers /control alts and ban-evasion detection
+    private final Map<String, Set<String>> ipHistory;      // real IP -> player names ever seen on it
+    private final Map<String, String> playerLastIp;        // lowercase name -> last known IP
+    private File ipHistoryFile;
+    private FileConfiguration ipHistoryConfig;
     
     // Ban escalation tracking
     private final Map<String, Integer> violationCount;
@@ -36,7 +58,6 @@ public class AdvancedSecurityManager {
     private File whitelistFile;
     private FileConfiguration whitelistConfig;
     private final SimpleDateFormat dateFormat;
-    private final Random random;
 
     // Cached configuration values
     private boolean securityEnabled;
@@ -55,15 +76,23 @@ public class AdvancedSecurityManager {
         this.suspiciousActivityCount = new ConcurrentHashMap<>();
         this.playerActions = new ConcurrentHashMap<>();
         this.vpnCache = new ConcurrentHashMap<>();
+        this.ipToCountry = new ConcurrentHashMap<>();
         this.whitelist = new ConcurrentHashMap<>();
-        this.whitelistAdmins = new ConcurrentHashMap<>(); 
+        this.whitelistAdmins = new ConcurrentHashMap<>();
+        this.flags = new ConcurrentHashMap<>();
+        this.flagAdmins = new ConcurrentHashMap<>();
         this.violationCount = new ConcurrentHashMap<>();
         this.lastBanDuration = new ConcurrentHashMap<>();
+        this.ipHistory = new ConcurrentHashMap<>();
+        this.playerLastIp = new ConcurrentHashMap<>();
         this.dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        this.random = new Random();
-        
+
         initializeWhitelistFile();
         loadWhitelist();
+        initializeFlagsFile();
+        loadFlags();
+        initializeIpHistoryFile();
+        loadIpHistory();
         reloadConfig();
     }
 
@@ -121,6 +150,16 @@ public class AdvancedSecurityManager {
         plugin.debug("Whitelist loaded: " + whitelist.size() + " players");
     }
 
+    // Saves off the main thread while the plugin is running; falls back to a synchronous
+    // save during shutdown, where scheduling a task throws IllegalPluginAccessException.
+    private void saveAsync(Runnable task) {
+        if (plugin.isEnabled()) {
+            plugin.getServer().getScheduler().runTaskAsynchronously(plugin, task);
+        } else {
+            task.run();
+        }
+    }
+
     public void saveWhitelist() {
         if (!plugin.getConfig().getBoolean("advanced-security.whitelist.enabled", true)) return;
         
@@ -136,7 +175,7 @@ public class AdvancedSecurityManager {
             whitelistConfig.set(playerName + ".admin", admin);
         }
         
-        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+        saveAsync(() -> {
             try {
                 whitelistConfig.save(whitelistFile);
             } catch (IOException e) {
@@ -153,25 +192,27 @@ public class AdvancedSecurityManager {
         
 
         playerToIP.put(playerName, ipAddress);
-        
+
 
         ipToPlayers.computeIfAbsent(ipAddress, k -> new ArrayList<>()).add(playerName);
-        
+
+        // Ban-evasion check runs against PRIOR history, before this join is recorded
+        checkBanEvasion(player, ipAddress);
+        recordIpHistory(playerName, ipAddress);
+        checkFlagged(player);
 
         if (isWhitelisted(playerName)) {
             return;
         }
-        
+
 
         if (plugin.getConfig().getBoolean("advanced-security.ip-control.check-on-join", true)) {
             checkIPAddress(player, ipAddress);
         }
-        
 
-        if (vpnDetectionEnabled) {
-            checkVPNAsync(player, ipAddress);
-        }
-        
+        // Single async geo lookup handles both VPN/proxy and country blocking
+        checkGeoAsync(player, ipAddress);
+
 
         suspiciousActivityCount.put(playerName, 0);
         playerActions.put(playerName, new ArrayList<>());
@@ -238,63 +279,128 @@ public class AdvancedSecurityManager {
         if (playersOnIP != null && playersOnIP.size() > maxAccountsPerIP) {
             handleSecurityViolation(player, "Too many accounts per IP: " + playersOnIP.size());
         }
-        
-
-        List<String> blockedCountries = plugin.getConfig().getStringList("advanced-security.ip-control.blocked-countries");
-        List<String> allowedCountries = plugin.getConfig().getStringList("advanced-security.ip-control.allowed-countries");
-        
-        if (!blockedCountries.isEmpty() || !allowedCountries.isEmpty()) {
-
-            plugin.debug("Country check: " + player.getName() + " - IP: " + ipAddress);
-        }
+        // Country blocking is handled by checkGeoAsync() (needs the async geo lookup result)
     }
 
-    private void checkVPNAsync(Player player, String ipAddress) {
-        if (vpnCache.containsKey(ipAddress)) {
-            boolean isVPN = vpnCache.get(ipAddress);
-            if (isVPN) {
-                handleVPNDetection(player, ipAddress);
-            }
+    // Single async lookup that resolves both proxy/VPN status and country code for an IP,
+    // caches them, then applies VPN detection and country blocking on the main thread.
+    private void checkGeoAsync(Player player, String ipAddress) {
+        List<String> blockedCountries = plugin.getConfig().getStringList("advanced-security.ip-control.blocked-countries");
+        List<String> allowedCountries = plugin.getConfig().getStringList("advanced-security.ip-control.allowed-countries");
+        boolean needCountry = !blockedCountries.isEmpty() || !allowedCountries.isEmpty();
+
+        if (!vpnDetectionEnabled && !needCountry) return;
+        if (isLocalAddress(ipAddress)) return; // never lookup/ban LAN or loopback addresses
+
+        // Serve from cache when possible (avoids the 45 req/min free-tier limit)
+        if (vpnCache.containsKey(ipAddress) && (!needCountry || ipToCountry.containsKey(ipAddress))) {
+            applyGeoResult(player, ipAddress, vpnCache.get(ipAddress), ipToCountry.get(ipAddress),
+                    blockedCountries, allowedCountries);
             return;
         }
-        
 
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-            boolean isVPN = checkVPNService(ipAddress);
-            vpnCache.put(ipAddress, isVPN);
-            
-            if (isVPN) {
-                Bukkit.getScheduler().runTask(plugin, () -> handleVPNDetection(player, ipAddress));
+            IpInfo info = fetchIpInfo(ipAddress);
+            final boolean proxy = info != null && info.proxy;
+            final String country = info != null ? info.country : null;
+            if (info != null) {
+                vpnCache.put(ipAddress, proxy);
+                if (country != null) ipToCountry.put(ipAddress, country);
             }
+            Bukkit.getScheduler().runTask(plugin, () ->
+                    applyGeoResult(player, ipAddress, proxy, country, blockedCountries, allowedCountries));
         });
     }
 
-    private boolean checkVPNService(String ipAddress) {
-        String apiKey = plugin.getConfig().getString("advanced-security.vpn-detection.api-key", "");
-        
-        if (apiKey.isEmpty()) {
+    private void applyGeoResult(Player player, String ipAddress, boolean proxy, String country,
+                                List<String> blockedCountries, List<String> allowedCountries) {
+        if (player == null || !player.isOnline() || isWhitelisted(player.getName())) return;
 
-            return random.nextDouble() < 0.1; 
+        if (vpnDetectionEnabled && proxy) {
+            handleVPNDetection(player, ipAddress);
         }
-        
-        try {
 
-            URL url = new URL("https://api.vpn-detection-service.com/check?ip=" + ipAddress + "&key=" + apiKey);
+        if (country != null && !country.isEmpty()) {
+            String cc = country.toUpperCase();
+            boolean blocked = containsIgnoreCase(blockedCountries, cc);
+            boolean notAllowed = !allowedCountries.isEmpty() && !containsIgnoreCase(allowedCountries, cc);
+            if (blocked || notAllowed) {
+                if (plugin.getConfig().getBoolean("advanced-security.security-logging.log-ip-changes", true)) {
+                    plugin.debug("Blocked country connection: " + player.getName() + " - " + cc + " (IP: " + ipAddress + ")");
+                }
+                handleSecurityViolation(player, "Connection from blocked country: " + cc);
+            }
+        }
+    }
+
+    // Queries ip-api.com (free, no API key, HTTP only) for proxy/hosting status and country code.
+    // ponytail: free tier is 45 req/min and HTTP-only; results are cached per IP so joins rarely hit it.
+    private IpInfo fetchIpInfo(String ipAddress) {
+        try {
+            URL url = new URL("http://ip-api.com/json/" + ipAddress + "?fields=status,countryCode,proxy,hosting");
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("GET");
             connection.setConnectTimeout(5000);
             connection.setReadTimeout(10000);
-            
-            int responseCode = connection.getResponseCode();
-            if (responseCode == 200) {
+            connection.setRequestProperty("User-Agent", "AntiEscape-Plugin");
 
-                return false; 
+            if (connection.getResponseCode() != 200) {
+                connection.disconnect();
+                return null;
             }
+
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream(), "UTF-8"))) {
+                String line;
+                while ((line = reader.readLine()) != null) sb.append(line);
+            }
+            connection.disconnect();
+
+            Object parsed = new JSONParser().parse(sb.toString());
+            if (!(parsed instanceof JSONObject)) return null;
+            JSONObject json = (JSONObject) parsed;
+            if (!"success".equals(json.get("status"))) return null;
+
+            boolean proxy = Boolean.TRUE.equals(json.get("proxy")) || Boolean.TRUE.equals(json.get("hosting"));
+            String country = (String) json.get("countryCode");
+            return new IpInfo(proxy, country);
         } catch (Exception e) {
-            plugin.debug("VPN check error: " + e.getMessage());
+            plugin.debug("IP info lookup error for " + ipAddress + ": " + e.getMessage());
+            return null;
         }
-        
+    }
+
+    private boolean isLocalAddress(String ip) {
+        if (ip == null || ip.isEmpty()) return true;
+        if (ip.equalsIgnoreCase("localhost") || ip.equals("127.0.0.1") || ip.equals("::1") || ip.startsWith("0:0:0:0")) return true;
+        if (ip.startsWith("10.") || ip.startsWith("192.168.")) return true;
+        if (ip.startsWith("172.")) {
+            String[] parts = ip.split("\\.");
+            if (parts.length > 1) {
+                try {
+                    int second = Integer.parseInt(parts[1]);
+                    if (second >= 16 && second <= 31) return true;
+                } catch (NumberFormatException ignored) {}
+            }
+        }
+        // IPv6 unique-local (fc00::/7) and link-local (fe80::/10)
+        return ip.startsWith("fc") || ip.startsWith("fd") || ip.startsWith("fe80");
+    }
+
+    private boolean containsIgnoreCase(List<String> list, String value) {
+        for (String item : list) {
+            if (item != null && item.equalsIgnoreCase(value)) return true;
+        }
         return false;
+    }
+
+    private static class IpInfo {
+        final boolean proxy;
+        final String country;
+        IpInfo(boolean proxy, String country) {
+            this.proxy = proxy;
+            this.country = country;
+        }
     }
 
     private void handleVPNDetection(Player player, String ipAddress) {
@@ -368,7 +474,7 @@ public class AdvancedSecurityManager {
         String banCommandTemplate = plugin.getConfig().getString("advanced-security.auto-ban.ban-command");
         if (banCommandTemplate != null && !banCommandTemplate.isEmpty()) {
             String finalCommand;
-            if (isPermanentDuration(finalBanDuration)) {
+            if (DurationUtil.isPermanentDuration(finalBanDuration)) {
                 String permanentFormat = getPermanentFormat(finalBanDuration);
                 finalCommand = banCommandTemplate
                     .replace("%player%", playerName)
@@ -383,7 +489,7 @@ public class AdvancedSecurityManager {
             executeBanCommand(finalCommand);
         } else {
             String defaultBanCommand;
-            if (isPermanentDuration(finalBanDuration)) {
+            if (DurationUtil.isPermanentDuration(finalBanDuration)) {
                 defaultBanCommand = "ban " + playerName + " " + finalReason + " (Violation #" + currentViolations + ")";
             } else {
                 defaultBanCommand = "tempban " + playerName + " " + finalBanDuration + " " + finalReason + " (Violation #" + currentViolations + ")";
@@ -398,15 +504,17 @@ public class AdvancedSecurityManager {
         }
 
         if (plugin.getConfig().getBoolean("advanced-security.auto-ban.notify-admins", true)) {
+            String banAlert = plugin.getMessageFileManager().getLangMessageNoPrefix("security-auto-ban")
+                    .replace("%player%", playerName)
+                    .replace("%reason%", reason)
+                    .replace("%duration%", finalBanDuration)
+                    .replace("%count%", String.valueOf(currentViolations));
             for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
                 if (onlinePlayer.hasPermission(plugin.getConfig().getString("permissions.general"))) {
-                    onlinePlayer.sendMessage(plugin.getMessageFileManager().getLangMessageNoPrefix("security-auto-ban")
-                            .replace("%player%", playerName)
-                            .replace("%reason%", reason)
-                            .replace("%duration%", finalBanDuration)
-                            .replace("%count%", String.valueOf(currentViolations)));
+                    onlinePlayer.sendMessage(banAlert);
                 }
             }
+            forwardToNetwork(banAlert);
         }
         
         if (plugin.getConfig().getBoolean("advanced-security.auto-ban.discord-webhook", true)) {
@@ -434,99 +542,18 @@ public class AdvancedSecurityManager {
         int multiplier = plugin.getConfig().getInt("advanced-security.auto-ban.escalation.multiplier", 2);
         String maxDuration = plugin.getConfig().getString("advanced-security.auto-ban.escalation.max-duration", "1m");
         
-        String escalatedDuration = escalateDuration(baseDuration, violationCount, multiplier);
-        
-        if (isDurationLonger(escalatedDuration, maxDuration)) {
+        String escalatedDuration = DurationUtil.escalateDuration(baseDuration, violationCount, multiplier);
+
+        if (DurationUtil.isDurationLonger(escalatedDuration, maxDuration)) {
             return maxDuration;
         }
         
         return escalatedDuration;
     }
     
-    private String escalateDuration(String baseDuration, int violationCount, int multiplier) {
-        if (baseDuration.endsWith("d")) {
-            int days = Integer.parseInt(baseDuration.substring(0, baseDuration.length() - 1));
-            int escalatedDays = days * (int) Math.pow(multiplier, violationCount - 1);
-            return escalatedDays + "d";
-        } else if (baseDuration.endsWith("w")) {
-            int weeks = Integer.parseInt(baseDuration.substring(0, baseDuration.length() - 1));
-            int escalatedWeeks = weeks * (int) Math.pow(multiplier, violationCount - 1);
-            return escalatedWeeks + "w";
-        } else if (baseDuration.endsWith("m") || baseDuration.endsWith("mo")) {
-            String unit = baseDuration.endsWith("mo") ? "mo" : "m";
-            int months = Integer.parseInt(baseDuration.substring(0, baseDuration.length() - unit.length()));
-            int escalatedMonths = months * (int) Math.pow(multiplier, violationCount - 1);
-            return escalatedMonths + unit;
-        } else if (baseDuration.endsWith("y")) {
-            int years = Integer.parseInt(baseDuration.substring(0, baseDuration.length() - 1));
-            int escalatedYears = years * (int) Math.pow(multiplier, violationCount - 1);
-            return escalatedYears + "y";
-        } else if (isPermanentDuration(baseDuration)) {
-            return baseDuration; 
-        }
-        
-        return baseDuration;
-    }
-    
-    private boolean isPermanentDuration(String duration) {
-        String lowerDuration = duration.toLowerCase();
-        return lowerDuration.equals("permanent") || 
-               lowerDuration.equals("perm") || 
-               lowerDuration.equals("-1") || 
-               lowerDuration.equals("0") ||
-               lowerDuration.equals("infinity") ||
-               lowerDuration.equals("forever");
-    }
-    
+    // Duration math lives in DurationUtil (unit-tested). This stays here because it reads config.
     private String getPermanentFormat(String baseDuration) {
-        String permanentFormat = plugin.getConfig().getString("advanced-security.auto-ban.permanent-format", "permanent");
-        
-        if (isPermanentDuration(baseDuration)) {
-            return permanentFormat;
-        }
-        
-        return permanentFormat;
-    }
-        private boolean isDurationLonger(String duration1, String duration2) {
-        if (duration1.equalsIgnoreCase("permanent")) return true;
-        if (duration2.equalsIgnoreCase("permanent")) return false;
-        
-        try {
-            int val1 = getDurationValue(duration1);
-            String unit1 = getDurationUnit(duration1);
-            
-            int val2 = getDurationValue(duration2);
-            String unit2 = getDurationUnit(duration2);
-            
-            long seconds1 = toSeconds(val1, unit1);
-            long seconds2 = toSeconds(val2, unit2);
-            
-            return seconds1 > seconds2;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-    
-    private int getDurationValue(String duration) {
-        String numeric = duration.replaceAll("[^0-9]", "");
-        return numeric.isEmpty() ? 0 : Integer.parseInt(numeric);
-    }
-    
-    private String getDurationUnit(String duration) {
-        return duration.replaceAll("[0-9]", "").toLowerCase();
-    }
-    
-    private long toSeconds(int val, String unit) {
-        switch (unit) {
-            case "s": return val;
-            case "m": return val * 60L;
-            case "h": return val * 3600L;
-            case "d": return val * 86400L;
-            case "w": return val * 604800L;
-            case "mo": return val * 2592000L; // 30 days
-            case "y": return val * 31536000L;
-            default: return val * 86400L; // default to days
-        }
+        return plugin.getConfig().getString("advanced-security.auto-ban.permanent-format", "permanent");
     }
 
     private void executeBanCommand(String command) {
@@ -564,7 +591,7 @@ public class AdvancedSecurityManager {
         whitelistConfig.set(playerName + ".date", dateFormat.format(new Date()));
         whitelistConfig.set(playerName + ".admin", adminName);
         
-        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+        saveAsync(() -> {
             try {
                 whitelistConfig.save(whitelistFile);
             } catch (IOException e) {
@@ -587,7 +614,7 @@ public class AdvancedSecurityManager {
         whitelistConfig.set(playerName + ".date", dateFormat.format(new Date()));
         whitelistConfig.set(playerName + ".admin", adminName);
         
-        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+        saveAsync(() -> {
             try {
                 whitelistConfig.save(whitelistFile);
             } catch (IOException e) {
@@ -645,8 +672,242 @@ public class AdvancedSecurityManager {
         return new HashMap<>(violationCount);
     }
 
+    // ----------------------------------------------------------------
+    // Watch flags
+    // ----------------------------------------------------------------
+
+    private void initializeFlagsFile() {
+        flagsFile = new File(plugin.getDataFolder(), "data/flags.yml");
+
+        File parentDir = flagsFile.getParentFile();
+        if (parentDir != null && !parentDir.exists()) {
+            parentDir.mkdirs();
+        }
+
+        if (!flagsFile.exists()) {
+            try {
+                flagsFile.createNewFile();
+            } catch (IOException e) {
+                plugin.debug("Flags file could not be created: " + e.getMessage());
+            }
+        }
+
+        flagsConfig = YamlConfiguration.loadConfiguration(flagsFile);
+    }
+
+    private void loadFlags() {
+        if (flagsConfig == null) return;
+
+        for (String name : flagsConfig.getKeys(false)) {
+            String reason = flagsConfig.getString(name + ".reason", "Flagged");
+            String admin = flagsConfig.getString(name + ".admin", "Console");
+            flags.put(name.toLowerCase(), reason);
+            flagAdmins.put(name.toLowerCase(), admin);
+        }
+
+        plugin.debug("Flags loaded: " + flags.size() + " players");
+    }
+
+    private void saveFlagsFile() {
+        if (flagsConfig == null) return;
+        saveAsync(() -> {
+            try {
+                flagsConfig.save(flagsFile);
+            } catch (IOException e) {
+                plugin.debug("Flags file could not be saved: " + e.getMessage());
+            }
+        });
+    }
+
+    private void checkFlagged(Player player) {
+        String reason = flags.get(player.getName().toLowerCase());
+        if (reason == null) return;
+
+        plugin.debug("Flagged player joined: " + player.getName() + " (" + reason + ")");
+
+        String message = plugin.getMessageFileManager().getLangMessageNoPrefix("security-flag-join")
+                .replace("%player%", player.getName())
+                .replace("%reason%", reason);
+
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            if (onlinePlayer.hasPermission(plugin.getConfig().getString("permissions.general"))) {
+                onlinePlayer.sendMessage(message);
+            }
+        }
+        forwardToNetwork(message);
+    }
+
+    // Relays a staff alert to other servers on a BungeeCord/Velocity network (no-op if disabled)
+    private void forwardToNetwork(String message) {
+        if (plugin.getBungeeManager() != null) {
+            plugin.getBungeeManager().forwardAlert(message);
+        }
+    }
+
+    public boolean isFlagged(String playerName) {
+        return flags.containsKey(playerName.toLowerCase());
+    }
+
+    public void addFlag(String playerName, String reason, String adminName) {
+        String key = playerName.toLowerCase();
+        if (adminName == null || adminName.isEmpty()) adminName = "Console";
+
+        flags.put(key, reason);
+        flagAdmins.put(key, adminName);
+
+        flagsConfig.set(key + ".name", playerName);
+        flagsConfig.set(key + ".reason", reason);
+        flagsConfig.set(key + ".admin", adminName);
+        flagsConfig.set(key + ".date", dateFormat.format(new Date()));
+        saveFlagsFile();
+
+        plugin.debug("Flag added: " + playerName + " - " + reason + " - by " + adminName);
+    }
+
+    public void removeFlag(String playerName) {
+        String key = playerName.toLowerCase();
+        flags.remove(key);
+        flagAdmins.remove(key);
+        flagsConfig.set(key, null);
+        saveFlagsFile();
+
+        plugin.debug("Flag removed: " + playerName);
+    }
+
+    public Map<String, String> getFlags() {
+        return new HashMap<>(flags);
+    }
+
+    public String getFlagReason(String playerName) {
+        return flags.getOrDefault(playerName.toLowerCase(), "");
+    }
+
+    public String getFlagAdmin(String playerName) {
+        return flagAdmins.getOrDefault(playerName.toLowerCase(), "Console");
+    }
+
+    // ----------------------------------------------------------------
+    // IP history persistence (alts + ban-evasion)
+    // ----------------------------------------------------------------
+
+    private void initializeIpHistoryFile() {
+        ipHistoryFile = new File(plugin.getDataFolder(), "data/ip-history.yml");
+
+        File parentDir = ipHistoryFile.getParentFile();
+        if (parentDir != null && !parentDir.exists()) {
+            parentDir.mkdirs();
+        }
+
+        if (!ipHistoryFile.exists()) {
+            try {
+                ipHistoryFile.createNewFile();
+            } catch (IOException e) {
+                plugin.debug("IP history file could not be created: " + e.getMessage());
+            }
+        }
+
+        ipHistoryConfig = YamlConfiguration.loadConfiguration(ipHistoryFile);
+    }
+
+    private void loadIpHistory() {
+        if (ipHistoryConfig == null) return;
+
+        ConfigurationSection ipsSection = ipHistoryConfig.getConfigurationSection("ips");
+        if (ipsSection != null) {
+            for (String key : ipsSection.getKeys(false)) {
+                String realIp = ipHistoryConfig.getString("ips." + key + ".ip", key);
+                List<String> players = ipHistoryConfig.getStringList("ips." + key + ".players");
+                ipHistory.put(realIp, new LinkedHashSet<>(players));
+            }
+        }
+
+        ConfigurationSection playersSection = ipHistoryConfig.getConfigurationSection("players");
+        if (playersSection != null) {
+            for (String name : playersSection.getKeys(false)) {
+                playerLastIp.put(name.toLowerCase(), ipHistoryConfig.getString("players." + name));
+            }
+        }
+
+        plugin.debug("IP history loaded: " + ipHistory.size() + " addresses");
+    }
+
+    private void recordIpHistory(String playerName, String ipAddress) {
+        if (ipHistoryConfig == null || ipAddress == null || isLocalAddress(ipAddress)) return;
+
+        Set<String> names = ipHistory.computeIfAbsent(ipAddress, k -> new LinkedHashSet<>());
+        names.add(playerName);
+        playerLastIp.put(playerName.toLowerCase(), ipAddress);
+
+        // Update only the touched entry (O(1)) instead of rebuilding the whole file each join
+        String key = sanitizeIp(ipAddress);
+        ipHistoryConfig.set("ips." + key + ".ip", ipAddress);
+        ipHistoryConfig.set("ips." + key + ".players", new ArrayList<>(names));
+        ipHistoryConfig.set("players." + playerName.toLowerCase(), ipAddress);
+
+        saveIpHistory();
+    }
+
+    private void saveIpHistory() {
+        if (ipHistoryConfig == null) return;
+        saveAsync(() -> {
+            try {
+                ipHistoryConfig.save(ipHistoryFile);
+            } catch (IOException e) {
+                plugin.debug("IP history could not be saved: " + e.getMessage());
+            }
+        });
+    }
+
+    private String sanitizeIp(String ip) {
+        return ip.replaceAll("[^a-zA-Z0-9]", "_");
+    }
+
+    private void checkBanEvasion(Player player, String ipAddress) {
+        if (!plugin.getConfig().getBoolean("advanced-security.ban-evasion.enabled", true)) return;
+
+        Set<String> names = ipHistory.get(ipAddress);
+        if (names == null || names.isEmpty()) return;
+
+        List<String> bannedNames = new ArrayList<>();
+        for (String name : names) {
+            if (name.equalsIgnoreCase(player.getName())) continue;
+            if (Bukkit.getBanList(BanList.Type.NAME).isBanned(name)) {
+                bannedNames.add(name);
+            }
+        }
+
+        if (bannedNames.isEmpty()) return;
+
+        plugin.debug("Ban evasion suspected: " + player.getName() + " shares IP with banned account(s): " + bannedNames);
+
+        String message = plugin.getMessageFileManager().getLangMessageNoPrefix("security-ban-evasion")
+                .replace("%player%", player.getName())
+                .replace("%banned%", String.join(", ", bannedNames));
+
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            if (onlinePlayer.hasPermission(plugin.getConfig().getString("permissions.general"))) {
+                onlinePlayer.sendMessage(message);
+            }
+        }
+        forwardToNetwork(message);
+    }
+
+    // All accounts ever seen on an IP (persistent history, online + offline).
+    // ponytail: only detects same-IP accounts; VPN/mobile-IP rotation evades it.
+    public Set<String> getAccountsForIp(String ip) {
+        if (ip == null) return Collections.emptySet();
+        return new LinkedHashSet<>(ipHistory.getOrDefault(ip, Collections.<String>emptySet()));
+    }
+
+    public String getKnownIp(String playerName) {
+        String ip = playerToIP.get(playerName);
+        if (ip == null) ip = playerLastIp.get(playerName.toLowerCase());
+        return ip;
+    }
+
     public void onDisable() {
         saveWhitelist();
+        saveIpHistory();
         plugin.debug("Security system disabled");
     }
 } 

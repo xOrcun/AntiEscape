@@ -43,6 +43,11 @@ title-control-start: "&c&lKONTROLDESİN"
 subtitle-control-start: "&7Yetkilinin talimatlarını bekleyin"
 title-control-end: "&a&lSERBEST"
 subtitle-control-end: "&7Kontrol başarıyla tamamlandı"
+title-control-warning: "&e&lUYARI"
+subtitle-control-warning: "&7Kontrol yakında sona erecek"
+
+# Control BossBar (%time% = otomatik bırakılmaya kalan süre)
+control-bossbar: "&cKontroldesin &7- &fBırakılmaya %time% kaldı"
 
 # Control Chat
 control-chat: "&7/%main_command% sohbet &akatil&7/&cayril &7yazarak kontrol sohbetine katılın veya ayrılın."
@@ -130,6 +135,55 @@ advanced-security-violation-record: "&b%player% &7- İhlal Sayısı: &c%count%"
 security-vpn-detected: "&c[Güvenlik] VPN algılandı: %player%"
 security-suspicious-activity: "&e[Güvenlik] Şüpheli aktivite: %player% - %action%"
 security-auto-ban: "&c[Güvenlik] Otomatik yasaklama: %player% - Sebep: %reason% - Süre: %duration% - İhlal #%count%"
+security-ban-evasion: "&c[Güvenlik] Olası ban kaçırma: &f%player% &cyasaklı hesap(lar)la aynı IP'yi paylaşıyor: &f%banned%"
+security-flag-join: "&e[İzleme] İşaretli oyuncu giriş yaptı: &f%player% &7- Sebep: &f%reason%"
+
+# İzleme İşaretleri (Watch Flags)
+flag-usage: "&cKullanım: /%main_command% flag <oyuncu/list/remove> [sebep]"
+flag-added: "&a%player% izlemeye alındı (işaretlendi)."
+flag-removed: "&a%player% artık işaretli değil."
+flag-already: "&c%player% zaten işaretli!"
+flag-not-found: "&c%player% işaretli değil!"
+flag-empty: "&7İşaretli oyuncu yok."
+flag-list:
+  - "&8&m----------&r &8[ &eİşaretli Oyuncular &8] &8&m----------&r"
+  - "&7Toplam: &f%count%"
+
+# Envanter Görüntüleme GUI
+gui-usage: "&cKullanım: /%main_command% gui <oyuncu>"
+gui-title: "&8Envanter: %player%"
+gui-opened: "&a%player% oyuncusunun envanteri görüntüleniyor (salt-okunur)."
+
+# Kontrol Devretme
+transfer-usage: "&cKullanım: /%main_command% transfer <yetkili>"
+transfer-not-controlling: "&cŞu anda kimseyi kontrol etmiyorsun!"
+transfer-self: "&cKontrolü kendine devredemezsin!"
+transfer-to-target: "&cKontrolü, kontrol edilen oyuncuya devredemezsin!"
+transfer-no-permission: "&c%player% oyuncu kontrol etme yetkisine sahip değil!"
+transfer-busy: "&c%player% zaten bir kontrol oturumunda!"
+transfer-done: "&a%target% oyuncusunun kontrolü %player% oyuncusuna devredildi."
+transfer-received: "&a%player%, %target% oyuncusunun kontrolünü sana devretti."
+
+# Dondurma (hafif)
+freeze-usage: "&cKullanım: /%main_command% freeze <oyuncu>"
+freeze-controlled: "&c%player% tam kontrolde; önce 'bitir' kullan."
+freeze-start: "&a%player% donduruldu."
+freeze-start-target: "&c%player% tarafından donduruldun! Hareket etme."
+freeze-end: "&a%player% çözüldü."
+freeze-end-target: "&aDondurman kaldırıldı."
+
+# Kanıt
+evidence-usage: "&cKullanım: /%main_command% evidence <oyuncu>"
+evidence-saved: "&a%player% için kanıt kaydedildi: &f%file%"
+
+# Sorgu Soruları
+ask-usage: "&cKullanım: /%main_command% ask <oyuncu> [numara]"
+ask-no-questions: "&cTanımlı soru yok (advanced-control.questions)."
+ask-invalid: "&cGeçersiz soru numarası."
+question-format: "&8[&cKontrol&8] &fYetkili soruyor: &e%question%"
+question-sent: "&a%player% oyuncusuna gönderildi: &f%question%"
+ask-menu-header:
+  - "&8&m----------&r &8[ &e%player% için Sorular &8] &8&m----------&r"
 
 # Security Display Lists
 whitelist-status-list:
@@ -163,11 +217,13 @@ advanced-security-violations-player:
   - "&7Toplam İhlal: &f%count%"
 
 # IP Information
-ip-no-players: "&7Bu IP'de oyuncu bulunamadı."
+ip-no-players: "&7Bu IP için hesap bulunamadı."
+ip-online: "&8[&açevrimiçi&8]"
+ip-offline: "&8[&7çevrimdışı&8]"
 ip-info-list:
   - "&8&m----------&r &8[ &eIP Bilgisi &8] &8&m----------&r"
   - "&7IP Adresi: &f%ip%"
-  - "&7Oyuncular: &f%count%"
+  - "&7Hesaplar: &f%count%"
 
 # ==========================================
 # Admin & Sistem (Admin)
@@ -200,7 +256,7 @@ advanced-control-usage-stats: "&cKullanım: /%main_command% istatistik <oyuncu>"
 advanced-control-usage-notes-add: "&cKullanım: /%main_command% notlar ekle <oyuncu> <not>"
 suspicious-usage: "&cKullanım: /%main_command% supheli <oyuncu> [temizle]"
 violations-usage: "&cKullanım: /%main_command% ihlal <oyuncu> [temizle]"
-ip-usage: "&cKullanım: /%main_command% ip <ip>"
+ip-usage: "&cKullanım: /%main_command% ip <oyuncu/ip>"
 advanced-security-usage-whitelist: "&cKullanım: /%main_command% whitelist <oyuncu> [ekle/sil/liste] [sebep]"
 advanced-security-usage-suspicious: "&cKullanım: /%main_command% supheli <oyuncu> [temizle]"
 advanced-security-usage-violations: "&cKullanım: /%main_command% ihlal <oyuncu> [temizle]"
@@ -227,7 +283,13 @@ commands-help:
   - "&e/%main_command% beyazliste <oyuncu> [ekle/sil] [sebep] &7- Whitelist'i yönet"
   - "&e/%main_command% supheli <oyuncu> [temizle] &7- Şüpheli aktiviteyi yönet"
   - "&e/%main_command% ihlal <oyuncu> [temizle] &7- İhlal sayısını yönet"
-  - "&e/%main_command% ip <ip> &7- IP adresindeki oyuncuları göster"
+  - "&e/%main_command% ip <oyuncu/ip> &7- Aynı IP'yi paylaşan hesapları göster (oyuncu veya IP ile)"
+  - "&e/%main_command% gui <oyuncu> &7- Oyuncunun envanterini göster (salt-okunur)"
+  - "&e/%main_command% flag <oyuncu/list/remove> [sebep] &7- Oyuncuyu izlemeye al"
+  - "&e/%main_command% freeze <oyuncu> &7- Oyuncuyu yerinde dondur (tam kontrol değil)"
+  - "&e/%main_command% ask <oyuncu> [numara] &7- Hazır bir soru gönder"
+  - "&e/%main_command% evidence <oyuncu> &7- Oyuncunun durumunun anlık kaydını al"
+  - "&e/%main_command% transfer <yetkili> &7- Kontrol oturumunu başka yetkiliye devret"
 
 whitelist-help:
   - "&8&m----------&r &8[ &eWhitelist Komutları &8] &8&m----------&r"
@@ -247,7 +309,7 @@ violations-help:
 
 ip-help:
   - "&8&m----------&r &8[ &eIP Komutları &8] &8&m----------&r"
-  - "&e/%main_command% ip <ip> &7- IP adresindeki oyuncuları göster"
+  - "&e/%main_command% ip <oyuncu/ip> &7- Aynı IP'yi paylaşan hesapları göster (oyuncu veya IP ile)"
 
 logs-help:
   - "&8&m----------&r &8[ &eLog Yönetimi Komutları &8] &8&m----------&r"
@@ -279,9 +341,15 @@ command-aliases:
   delete: ["sil", "kaldir", "delete"]
   discord: ["dc", "discord"]
   end: ["bitir", "sonlandir", "end"]
+  ask: ["sor", "ask"]
+  evidence: ["kanit", "evidence"]
+  flag: ["isaretle", "flag", "watch"]
+  freeze: ["dondur", "freeze"]
+  gui: ["envanter", "gui", "inv"]
   help: ["yardim", "help"]
+  transfer: ["devret", "transfer"]
   history: ["gecmis", "history"]
-  ip: ["ip"]
+  ip: ["ip", "altlar", "alts", "alt"]
   logs: ["loglar", "log", "logs"]
   notes: ["notlar", "not", "notes"]
   reload: ["yenile", "reload"]

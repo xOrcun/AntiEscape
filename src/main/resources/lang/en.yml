@@ -43,6 +43,11 @@ title-control-start: "&c&lCONTROLLED"
 subtitle-control-start: "&7Wait for staff instructions"
 title-control-end: "&a&lRELEASED"
 subtitle-control-end: "&7Control finished successfully"
+title-control-warning: "&e&lWARNING"
+subtitle-control-warning: "&7Control will end soon"
+
+# Control BossBar (%time% = time remaining before auto-release)
+control-bossbar: "&cUnder Control &7- &fReleased in %time%"
 
 # Control Chat
 control-chat: "&eYou can use /%main_command% chat join <player> to join a specific control chat!"
@@ -130,6 +135,55 @@ advanced-security-violation-record: "&b%player% &7- Violation Count: &c%count%"
 security-vpn-detected: "&c[Security] VPN detected: %player%"
 security-suspicious-activity: "&e[Security] Suspicious activity: %player% - %action%"
 security-auto-ban: "&c[Security] Automatic ban: %player% - Reason: %reason% - Duration: %duration% - Violation #%count%"
+security-ban-evasion: "&c[Security] Possible ban evasion: &f%player% &cshares an IP with banned account(s): &f%banned%"
+security-flag-join: "&e[Watch] Flagged player joined: &f%player% &7- Reason: &f%reason%"
+
+# Watch Flags
+flag-usage: "&cUsage: /%main_command% flag <player/list/remove> [reason]"
+flag-added: "&a%player% has been flagged for watching."
+flag-removed: "&a%player% is no longer flagged."
+flag-already: "&c%player% is already flagged!"
+flag-not-found: "&c%player% is not flagged!"
+flag-empty: "&7No flagged players."
+flag-list:
+  - "&8&m----------&r &8[ &eFlagged Players &8] &8&m----------&r"
+  - "&7Total: &f%count%"
+
+# Inventory View GUI
+gui-usage: "&cUsage: /%main_command% gui <player>"
+gui-title: "&8Inventory: %player%"
+gui-opened: "&aViewing %player%'s inventory (read-only)."
+
+# Control Transfer
+transfer-usage: "&cUsage: /%main_command% transfer <staff>"
+transfer-not-controlling: "&cYou are not controlling anyone right now!"
+transfer-self: "&cYou cannot transfer control to yourself!"
+transfer-to-target: "&cYou cannot transfer control to the controlled player!"
+transfer-no-permission: "&c%player% does not have permission to control players!"
+transfer-busy: "&c%player% is already in a control session!"
+transfer-done: "&aControl of %target% transferred to %player%."
+transfer-received: "&a%player% transferred control of %target% to you."
+
+# Freeze (lightweight)
+freeze-usage: "&cUsage: /%main_command% freeze <player>"
+freeze-controlled: "&c%player% is under full control; use end first."
+freeze-start: "&a%player% has been frozen."
+freeze-start-target: "&cYou have been frozen by %player%! Do not move."
+freeze-end: "&a%player% has been unfrozen."
+freeze-end-target: "&aYou have been unfrozen."
+
+# Evidence
+evidence-usage: "&cUsage: /%main_command% evidence <player>"
+evidence-saved: "&aEvidence for %player% saved to &f%file%"
+
+# Interrogation Questions
+ask-usage: "&cUsage: /%main_command% ask <player> [number]"
+ask-no-questions: "&cNo questions configured (advanced-control.questions)."
+ask-invalid: "&cInvalid question number."
+question-format: "&8[&cControl&8] &fStaff asks: &e%question%"
+question-sent: "&aSent to %player%: &f%question%"
+ask-menu-header:
+  - "&8&m----------&r &8[ &eQuestions for %player% &8] &8&m----------&r"
 
 # Security Display Lists
 whitelist-status-list:
@@ -163,11 +217,13 @@ advanced-security-violations-player:
   - "&7Total Violations: &f%count%"
 
 # IP Information
-ip-no-players: "&7No players found on this IP."
+ip-no-players: "&7No accounts found for this IP."
+ip-online: "&8[&aonline&8]"
+ip-offline: "&8[&7offline&8]"
 ip-info-list:
   - "&8&m----------&r &8[ &eIP Info &8] &8&m----------&r"
   - "&7IP Address: &f%ip%"
-  - "&7Players: &f%count%"
+  - "&7Accounts: &f%count%"
 
 # ==========================================
 # Admin & System (Admin)
@@ -200,7 +256,7 @@ advanced-control-usage-stats: "&cUsage: /%main_command% stats <player>"
 advanced-control-usage-notes-add: "&cUsage: /%main_command% notes add <player> <note>"
 suspicious-usage: "&cUsage: /%main_command% suspicious <player> [clear]"
 violations-usage: "&cUsage: /%main_command% violations <player> [clear]"
-ip-usage: "&cUsage: /%main_command% ip <ip>"
+ip-usage: "&cUsage: /%main_command% ip <player/ip>"
 advanced-security-usage-whitelist: "&cUsage: /%main_command% whitelist <player> [add/remove/list] [reason]"
 advanced-security-usage-suspicious: "&cUsage: /%main_command% suspicious <player> [clear]"
 advanced-security-usage-violations: "&cUsage: /%main_command% violations <player> [clear]"
@@ -227,7 +283,13 @@ commands-help:
   - "&e/%main_command% whitelist <player> [add/remove] [reason] &7- Manage whitelist"
   - "&e/%main_command% suspicious <player> [clear] &7- Manage suspicious activity"
   - "&e/%main_command% violations <player> [clear] &7- Manage violation count"
-  - "&e/%main_command% ip <ip> &7- Show players on IP address"
+  - "&e/%main_command% ip <player/ip> &7- Show accounts sharing an IP (by player or IP)"
+  - "&e/%main_command% gui <player> &7- View a player's inventory (read-only)"
+  - "&e/%main_command% flag <player/list/remove> [reason] &7- Flag a player for watching"
+  - "&e/%main_command% freeze <player> &7- Freeze a player in place (no full control)"
+  - "&e/%main_command% ask <player> [number] &7- Send a predefined question"
+  - "&e/%main_command% evidence <player> &7- Save a snapshot of the player's state"
+  - "&e/%main_command% transfer <staff> &7- Transfer your control session to another staff"
 
 logs-help:
   - "&8&m----------&r &8[ &eLog Management Commands &8] &8&m----------&r"
@@ -263,7 +325,7 @@ violations-help:
 
 ip-help:
   - "&8&m----------&r &8[ &eIP Commands &8] &8&m----------&r"
-  - "&e/%main_command% ip <ip> &7- Show players on IP address"
+  - "&e/%main_command% ip <player/ip> &7- Show accounts sharing an IP (by player or IP)"
 
 location-help:
   - "&8&m----------&r &8[ &eLocation Commands &8] &8&m----------&r"
@@ -279,9 +341,15 @@ command-aliases:
   delete: ["delete", "remove", "del"]
   discord: ["discord", "dc"]
   end: ["end", "finish", "stop"]
+  ask: ["ask", "question"]
+  evidence: ["evidence", "proof"]
+  flag: ["flag", "watch"]
+  freeze: ["freeze", "hold"]
+  gui: ["gui", "inv", "inventory"]
   help: ["help", "?"]
+  transfer: ["transfer", "handover"]
   history: ["history", "past"]
-  ip: ["ip"]
+  ip: ["ip", "alts", "alt"]
   logs: ["logs", "log"]
   notes: ["notes", "note"]
   reload: ["reload", "rl"]

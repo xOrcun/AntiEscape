@@ -91,9 +91,11 @@ public class TakeCommand extends SubCommand {
         plugin.debug("Control started for: " + hedef.getName());
         hedef.teleport(plugin.getControlArea());
 
-        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-            onlinePlayer.sendMessage(plugin.getMessageFileManager().getLangMessage("control-started")
-                    .replace("%player%", hedef.getName()));
+        if (plugin.getConfig().getBoolean("advanced-control.broadcast-take", true)) {
+            for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+                onlinePlayer.sendMessage(plugin.getMessageFileManager().getLangMessage("control-started")
+                        .replace("%player%", hedef.getName()));
+            }
         }
 
         hedef.sendMessage(

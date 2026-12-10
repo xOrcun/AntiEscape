@@ -34,7 +34,8 @@ public class AntiEscape extends JavaPlugin {
     private final Map<UUID, Boolean> controlStatusMap = new HashMap<>();
     private final Map<UUID, UUID> controlChatMap = new HashMap<>();
     private final Map<UUID, UUID> controllerMap = new HashMap<>();
-    private final Map<UUID, Boolean> bannedMap = new HashMap<>(); 
+    private final Map<UUID, Boolean> bannedMap = new HashMap<>();
+    private final Map<UUID, Location> frozenMap = new HashMap<>(); // lightweight freeze (no teleport, chat free)
 
     private ConfigFileManager configFileManager;
     private MessageFileManager messageFileManager;
@@ -45,6 +46,7 @@ public class AntiEscape extends JavaPlugin {
     private AdvancedSecurityManager advancedSecurityManager;
     private UpdateChecker updateChecker;
     private MStats mStats;
+    private BungeeManager bungeeManager;
 
     // --- GETTERS & SETTERS FOR MODULAR COMMANDS --- //
     public Location getControlArea() { return controlArea; }
@@ -57,6 +59,7 @@ public class AntiEscape extends JavaPlugin {
     public Map<UUID, UUID> getControlChatMap() { return controlChatMap; }
     public Map<UUID, UUID> getControllerMap() { return controllerMap; }
     public Map<UUID, Boolean> getBannedMap() { return bannedMap; }
+    public Map<UUID, Location> getFrozenMap() { return frozenMap; }
 
     public ConfigFileManager getConfigFileManager() { return configFileManager; }
     public MessageFileManager getMessageFileManager() { return messageFileManager; }
@@ -65,6 +68,7 @@ public class AntiEscape extends JavaPlugin {
     public DiscordManager getDiscordManager() { return discordManager; }
     public AdvancedControlManager getAdvancedControlManager() { return advancedControlManager; }
     public AdvancedSecurityManager getAdvancedSecurityManager() { return advancedSecurityManager; }
+    public BungeeManager getBungeeManager() { return bungeeManager; }
     // ---------------------------------------------- //
 
     public void reloadPluginSettings() {
@@ -142,6 +146,20 @@ public class AntiEscape extends JavaPlugin {
         updateChecker = new UpdateChecker(this);
         updateChecker.checkForUpdates();
 
+        // Optional PlaceholderAPI integration (soft-depend)
+        if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
+            new AntiEscapePlaceholders(this).register();
+            Bukkit.getConsoleSender().sendMessage("§8[§eAntiEscape§8] §aPlaceholderAPI found, placeholders registered!");
+        }
+
+        // Optional BungeeCord/Velocity cross-server staff alerts
+        if (getConfig().getBoolean("bungeecord.enabled", false)) {
+            bungeeManager = new BungeeManager(this);
+            getServer().getMessenger().registerOutgoingPluginChannel(this, BungeeManager.CHANNEL);
+            getServer().getMessenger().registerIncomingPluginChannel(this, BungeeManager.CHANNEL, bungeeManager);
+            Bukkit.getConsoleSender().sendMessage("§8[§eAntiEscape§8] §aBungeeCord cross-server alerts enabled.");
+        }
+
         String locString = getConfig().getString("control-location");
         if (locString != null && !locString.equals("none")) {
             controlArea = stringToLocation(locString);
@@ -160,6 +178,10 @@ public class AntiEscape extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (advancedControlManager != null) {
+            advancedControlManager.onDisable();
+        }
+
         if (advancedSecurityManager != null) {
             advancedSecurityManager.onDisable();
         }

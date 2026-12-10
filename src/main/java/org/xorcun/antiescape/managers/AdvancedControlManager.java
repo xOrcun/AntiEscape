@@ -1,12 +1,19 @@
 package org.xorcun.antiescape.managers;
 
 import org.bukkit.Bukkit;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
+import org.bukkit.boss.BossBar;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.xorcun.antiescape.AntiEscape;
+import org.xorcun.antiescape.storage.HistoryDatabase;
+import org.xorcun.antiescape.storage.HistoryEntry;
 
 import java.io.File;
 import java.io.IOException;
@@ -22,6 +29,8 @@ public class AdvancedControlManager {
     private final Map<UUID, BukkitTask> warningTasks;
     private final Map<UUID, BukkitTask> autoReleaseTasks;
     private final Map<UUID, Long> controlCooldowns;
+    private final Map<UUID, BossBar> bossBars;
+    private final Map<UUID, BukkitTask> bossBarTasks;
     
     private File historyFile;
     private FileConfiguration historyConfig;
@@ -46,6 +55,15 @@ public class AdvancedControlManager {
     private boolean titlesEnabled;
     private boolean soundEnabled;
     private boolean actionBarEnabled;
+    private boolean bossBarEnabled;
+    private boolean freezeEffectsEnabled;
+    private String soundStart;
+    private String soundWarning;
+    private String soundEnd;
+
+    // Optional database backend for control history (SQLite/MySQL); null = YAML files
+    private HistoryDatabase historyDb;
+    private boolean useDatabase;
 
     public AdvancedControlManager(AntiEscape plugin) {
         this.plugin = plugin;
@@ -56,13 +74,53 @@ public class AdvancedControlManager {
         this.warningTasks = new HashMap<>();
         this.autoReleaseTasks = new HashMap<>();
         this.controlCooldowns = new HashMap<>();
+        this.bossBars = new HashMap<>();
+        this.bossBarTasks = new HashMap<>();
         this.dateFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-        
+
         initializeHistoryFile();
         initializeNotesFile();
+        initializeDatabase();
         reloadConfig();
         loadHistory();
         loadNotes();
+    }
+
+    // Opens the SQLite/MySQL history backend if configured. Falls back to YAML on any failure.
+    private void initializeDatabase() {
+        String type = plugin.getConfig().getString("storage.type", "yaml").toLowerCase();
+        if (type.equals("yaml")) {
+            useDatabase = false;
+            return;
+        }
+
+        try {
+            String url;
+            String user = null;
+            String pass = null;
+            String driver;
+            if (type.equals("mysql")) {
+                String host = plugin.getConfig().getString("storage.mysql.host", "localhost");
+                int port = plugin.getConfig().getInt("storage.mysql.port", 3306);
+                String database = plugin.getConfig().getString("storage.mysql.database", "antiescape");
+                user = plugin.getConfig().getString("storage.mysql.username", "root");
+                pass = plugin.getConfig().getString("storage.mysql.password", "");
+                url = "jdbc:mysql://" + host + ":" + port + "/" + database + "?useSSL=false&autoReconnect=true";
+                driver = "com.mysql.cj.jdbc.Driver";
+            } else { // sqlite
+                File dbFile = new File(plugin.getDataFolder(), "data/antiescape.db");
+                if (dbFile.getParentFile() != null) dbFile.getParentFile().mkdirs();
+                url = "jdbc:sqlite:" + dbFile.getAbsolutePath();
+                driver = "org.sqlite.JDBC";
+            }
+            historyDb = new HistoryDatabase(url, user, pass, driver);
+            useDatabase = true;
+            plugin.debug("History storage backend: " + type);
+        } catch (Exception e) {
+            useDatabase = false;
+            historyDb = null;
+            Bukkit.getConsoleSender().sendMessage("§8[§eAntiEscape§8] §cDatabase init failed (" + e.getMessage() + "), falling back to YAML.");
+        }
     }
 
     public void reloadConfig() {
@@ -83,6 +141,11 @@ public class AdvancedControlManager {
         this.titlesEnabled = config.getBoolean("advanced-control.notifications.title", true);
         this.soundEnabled = config.getBoolean("advanced-control.notifications.sound", true);
         this.actionBarEnabled = config.getBoolean("advanced-control.notifications.action-bar", true);
+        this.bossBarEnabled = config.getBoolean("advanced-control.notifications.bossbar", true);
+        this.freezeEffectsEnabled = config.getBoolean("advanced-control.freeze-effects.enabled", true);
+        this.soundStart = config.getString("advanced-control.notifications.sounds.control-start", "entity.enderdragon.growl");
+        this.soundWarning = config.getString("advanced-control.notifications.sounds.control-warning", "block.note_block.pling");
+        this.soundEnd = config.getString("advanced-control.notifications.sounds.control-end", "entity.player.levelup");
     }
 
     public boolean checkControlCooldown(Player player) {
@@ -150,7 +213,24 @@ public class AdvancedControlManager {
 
     private void loadHistory() {
         if (!plugin.getConfig().getBoolean("advanced-control.history.enabled", true)) return;
-        
+
+        if (useDatabase && historyDb != null) {
+            try {
+                Map<String, List<HistoryEntry>> all = historyDb.getAll();
+                for (Map.Entry<String, List<HistoryEntry>> e : all.entrySet()) {
+                    List<ControlHistory> list = new ArrayList<>();
+                    for (HistoryEntry entry : e.getValue()) {
+                        list.add(new ControlHistory(entry.controller, entry.target,
+                                entry.startTime, entry.endTime, entry.duration, entry.banned));
+                    }
+                    controlHistory.put(e.getKey(), list);
+                }
+            } catch (Exception ex) {
+                plugin.debug("Failed to load history from database: " + ex.getMessage());
+            }
+            return;
+        }
+
         for (String playerName : historyConfig.getKeys(false)) {
             try {
                 List<ControlHistory> history = new ArrayList<>();
@@ -205,7 +285,18 @@ public class AdvancedControlManager {
         }
     }
 
+    // Saves off-thread while running; falls back to synchronous during shutdown,
+    // where scheduling a task throws IllegalPluginAccessException.
+    private void saveAsync(Runnable task) {
+        if (plugin.isEnabled()) {
+            plugin.getServer().getScheduler().runTaskAsynchronously(plugin, task);
+        } else {
+            task.run();
+        }
+    }
+
     public void saveHistory() {
+        if (useDatabase) return; // DB writes happen per-record via persistNewHistory()
         if (historyConfig == null) return;
         
         try {
@@ -228,7 +319,7 @@ public class AdvancedControlManager {
                 historyConfig.set(playerName + ".history", historyList);
             }
             
-            plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+            saveAsync(() -> {
                 try {
                     historyConfig.save(historyFile);
                 } catch (IOException e) {
@@ -255,15 +346,20 @@ public class AdvancedControlManager {
                         break;
                     }
                 }
-                
+
+                // Offline: resolve the cached name so the disk key matches how getNotes() reads it (by name).
+                // Falling back to the raw UUID string would make the note unreadable later.
+                if (playerName == null) {
+                    playerName = Bukkit.getOfflinePlayer(playerUUID).getName();
+                }
                 if (playerName == null) {
                     playerName = playerUUID.toString();
                 }
-                
+
                 notesConfig.set(playerName + ".notes", notes);
             }
             
-            plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+            saveAsync(() -> {
                 try {
                     notesConfig.save(notesFile);
                 } catch (IOException e) {
@@ -289,8 +385,13 @@ public class AdvancedControlManager {
         if (timeLimitsEnabled) {
             startWarningTask(target);
             startAutoReleaseTask(target);
+            if (bossBarEnabled) {
+                startBossBar(target, startTime);
+            }
         }
-        
+
+        applyFreezeEffects(target);
+
         showNotifications(target, "control-start", controller.getName());
         showNotifications(controller, "control-start-controller", target.getName());
         
@@ -392,7 +493,7 @@ public class AdvancedControlManager {
                 notes.add(timestampedNote);
                 notesConfig.set(playerName + ".notes", notes);
                 
-                plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+                saveAsync(() -> {
                     try {
                         notesConfig.save(notesFile);
                     } catch (IOException e) {
@@ -468,7 +569,7 @@ public class AdvancedControlManager {
 
         if (notesConfig != null) {
             notesConfig.set(playerName + ".notes", new ArrayList<>());
-            plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+            saveAsync(() -> {
                 try {
                     notesConfig.save(notesFile);
                 } catch (IOException e) {
@@ -482,6 +583,14 @@ public class AdvancedControlManager {
 
     public boolean isPlayerControlled(UUID playerUUID) {
         return controlSessions.containsKey(playerUUID);
+    }
+
+    // Reassigns a running session to a new controller, preserving its original start time
+    // (so history duration and the auto-release timer stay correct).
+    public void updateSessionController(UUID targetUUID, UUID newControllerUUID) {
+        ControlSession old = controlSessions.get(targetUUID);
+        if (old == null) return;
+        controlSessions.put(targetUUID, new ControlSession(newControllerUUID, old.getStartTime()));
     }
 
     public ControlSession getControlSession(UUID playerUUID) {
@@ -540,12 +649,29 @@ public class AdvancedControlManager {
         }
         
         controlHistory.put(targetName, playerHistory);
-        
 
-        saveHistory();
-        
+
+        persistNewHistory(escapeHistory);
+
 
         plugin.debug("Escape history added: " + controllerName + " -> " + targetName + " (Player quit while controlled)");
+    }
+
+    // Persists a single new history record: one DB insert, or a full YAML rewrite in file mode.
+    private void persistNewHistory(ControlHistory record) {
+        if (useDatabase && historyDb != null) {
+            final HistoryEntry entry = new HistoryEntry(record.getController(), record.getTarget(),
+                    record.getStartTime(), record.getEndTime(), record.getDuration(), record.isBanned());
+            saveAsync(() -> {
+                try {
+                    historyDb.addRecord(entry);
+                } catch (Exception e) {
+                    plugin.debug("Database history insert failed: " + e.getMessage());
+                }
+            });
+        } else {
+            saveHistory();
+        }
     }
 
 
@@ -590,11 +716,98 @@ public class AdvancedControlManager {
         if (warningTask != null) {
             warningTask.cancel();
         }
-        
+
         BukkitTask autoReleaseTask = autoReleaseTasks.remove(playerUUID);
         if (autoReleaseTask != null) {
             autoReleaseTask.cancel();
         }
+
+        BukkitTask bossBarTask = bossBarTasks.remove(playerUUID);
+        if (bossBarTask != null) {
+            bossBarTask.cancel();
+        }
+
+        BossBar bar = bossBars.remove(playerUUID);
+        if (bar != null) {
+            bar.removeAll();
+        }
+
+        Player player = Bukkit.getPlayer(playerUUID);
+        if (player != null) {
+            removeFreezeEffects(player);
+        }
+    }
+
+    // Full teardown without recording history — used when a controlled player quits
+    // (their session is ended by disconnect, not by an admin).
+    public void releaseSession(UUID playerUUID) {
+        controlSessions.remove(playerUUID);
+        escapeAttempts.remove(playerUUID);
+        cancelTasks(playerUUID);
+    }
+
+    private void applyFreezeEffects(Player player) {
+        if (!freezeEffectsEnabled) return;
+
+        int amplifier = plugin.getConfig().getInt("advanced-control.freeze-effects.amplifier", 5);
+        List<String> effectNames = plugin.getConfig().getStringList("advanced-control.freeze-effects.effects");
+        if (effectNames.isEmpty()) {
+            effectNames = Arrays.asList("BLINDNESS", "SLOW");
+        }
+
+        for (String name : effectNames) {
+            PotionEffectType type = PotionEffectType.getByName(name.toUpperCase());
+            if (type == null) {
+                plugin.debug("Unknown freeze effect (skipped): " + name);
+                continue;
+            }
+            player.addPotionEffect(new PotionEffect(type, Integer.MAX_VALUE, amplifier, false, false));
+        }
+    }
+
+    private void removeFreezeEffects(Player player) {
+        if (!freezeEffectsEnabled) return;
+
+        List<String> effectNames = plugin.getConfig().getStringList("advanced-control.freeze-effects.effects");
+        if (effectNames.isEmpty()) {
+            effectNames = Arrays.asList("BLINDNESS", "SLOW");
+        }
+        for (String name : effectNames) {
+            PotionEffectType type = PotionEffectType.getByName(name.toUpperCase());
+            if (type != null) {
+                player.removePotionEffect(type);
+            }
+        }
+    }
+
+    private void startBossBar(Player player, long startTime) {
+        final long totalMillis = maxDuration * 1000L;
+        String title = plugin.getMessageFileManager().getLangMessageNoPrefix("control-bossbar")
+                .replace("%time%", plugin.formatDuration(totalMillis));
+
+        final BossBar bar = Bukkit.createBossBar(title, BarColor.RED, BarStyle.SOLID);
+        bar.addPlayer(player);
+        bar.setProgress(1.0);
+        bossBars.put(player.getUniqueId(), bar);
+
+        BukkitTask task = new BukkitRunnable() {
+            @Override
+            public void run() {
+                long elapsed = System.currentTimeMillis() - startTime;
+                long remaining = totalMillis - elapsed;
+                if (remaining <= 0 || !bossBars.containsKey(player.getUniqueId())) {
+                    bar.setProgress(0.0);
+                    cancel();
+                    return;
+                }
+                double progress = Math.max(0.0, Math.min(1.0, (double) remaining / totalMillis));
+                bar.setProgress(progress);
+                bar.setTitle(plugin.getMessageFileManager().getLangMessageNoPrefix("control-bossbar")
+                        .replace("%time%", plugin.formatDuration(remaining)));
+            }
+        }.runTaskTimer(plugin, 20L, 20L);
+
+        bossBarTasks.put(player.getUniqueId(), task);
     }
 
     private void showNotifications(Player player, String type, String otherPlayerName) {
@@ -615,7 +828,7 @@ public class AdvancedControlManager {
                         .replace("%player%", otherPlayerName));
                 }
                 if (soundEnabled) {
-                    player.playSound(player.getLocation(), "entity.enderdragon.growl", 1.0f, 0.5f);
+                    playConfiguredSound(player, soundStart, 1.0f, 0.5f);
                 }
                 break;
                 
@@ -628,10 +841,14 @@ public class AdvancedControlManager {
                 
             case "control-warning":
                 if (titlesEnabled) {
-                    player.sendTitle("§e§lWARNING", "§7Control will end soon", 10, 70, 20);
+                    player.sendTitle(
+                        plugin.getMessageFileManager().getLangMessageNoPrefix("title-control-warning"),
+                        plugin.getMessageFileManager().getLangMessageNoPrefix("subtitle-control-warning"),
+                        10, 70, 20
+                    );
                 }
                 if (soundEnabled) {
-                    player.playSound(player.getLocation(), "block.note_block.pling", 1.0f, 1.0f);
+                    playConfiguredSound(player, soundWarning, 1.0f, 1.0f);
                 }
                 break;
                 
@@ -645,9 +862,19 @@ public class AdvancedControlManager {
                     );
                 }
                 if (soundEnabled) {
-                    player.playSound(player.getLocation(), "entity.player.levelup", 1.0f, 1.0f);
+                    playConfiguredSound(player, soundEnd, 1.0f, 1.0f);
                 }
                 break;
+        }
+    }
+
+    // Plays a sound by its config name; silently ignores blank/invalid names so a typo never crashes control.
+    private void playConfiguredSound(Player player, String soundName, float volume, float pitch) {
+        if (soundName == null || soundName.trim().isEmpty()) return;
+        try {
+            player.playSound(player.getLocation(), soundName, volume, pitch);
+        } catch (Exception e) {
+            plugin.debug("Invalid sound name (skipped): " + soundName);
         }
     }
 
@@ -679,8 +906,8 @@ public class AdvancedControlManager {
         controlHistory.put(targetName, playerHistory);
         
 
-        saveHistory();
-        
+        persistNewHistory(history);
+
 
         plugin.debug("History added: " + controllerName + " -> " + targetName + " (" + dateFormat.format(new Date(startTime)) + " - " + dateFormat.format(new Date(endTime)) + ")");
     }
@@ -721,6 +948,23 @@ public class AdvancedControlManager {
         }
         for (BukkitTask task : autoReleaseTasks.values()) {
             task.cancel();
+        }
+        for (BukkitTask task : bossBarTasks.values()) {
+            task.cancel();
+        }
+        for (BossBar bar : bossBars.values()) {
+            bar.removeAll();
+        }
+        // Clear freeze effects so controlled players aren't left frozen after a reload/shutdown
+        for (UUID uuid : controlSessions.keySet()) {
+            Player player = Bukkit.getPlayer(uuid);
+            if (player != null) {
+                removeFreezeEffects(player);
+            }
+        }
+
+        if (historyDb != null) {
+            historyDb.close();
         }
     }
 

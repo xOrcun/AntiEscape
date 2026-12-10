@@ -19,10 +19,15 @@ public class CommandManager implements CommandExecutor, TabCompleter {
     public CommandManager(AntiEscape plugin) {
         this.plugin = plugin;
         
+        subcommands.add(new AskCommand(plugin));
         subcommands.add(new ChatCommand(plugin));
         subcommands.add(new DeleteCommand(plugin));
         subcommands.add(new DiscordCommand(plugin));
         subcommands.add(new EndCommand(plugin));
+        subcommands.add(new EvidenceCommand(plugin));
+        subcommands.add(new FlagCommand(plugin));
+        subcommands.add(new FreezeCommand(plugin));
+        subcommands.add(new GuiCommand(plugin));
         subcommands.add(new HelpCommand(plugin));
         subcommands.add(new HistoryCommand(plugin));
         subcommands.add(new IpCommand(plugin));
@@ -33,6 +38,7 @@ public class CommandManager implements CommandExecutor, TabCompleter {
         subcommands.add(new StatsCommand(plugin));
         subcommands.add(new SuspiciousCommand(plugin));
         subcommands.add(new TakeCommand(plugin));
+        subcommands.add(new TransferCommand(plugin));
         subcommands.add(new VersionCommand(plugin));
         subcommands.add(new ViolationsCommand(plugin));
         subcommands.add(new WhitelistCommand(plugin));

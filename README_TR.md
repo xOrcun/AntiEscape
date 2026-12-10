@@ -1,555 +1,225 @@
-# 🚫 AntiEscape - Gelişmiş Minecraft Oyuncu Kontrol Eklentisi (v1.4-Beta)
+<div align="center">
 
-[![GitHub release](https://img.shields.io/github/v/release/xOrcun/AntiEscape?style=flat-square)](https://github.com/xOrcun/AntiEscape/releases)
-[![GitHub license](https://img.shields.io/github/license/xOrcun/AntiEscape?style=flat-square)](https://github.com/xOrcun/AntiEscape/blob/main/LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/xOrcun/AntiEscape?style=flat-square)](https://github.com/xOrcun/AntiEscape/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/xOrcun/AntiEscape?style=flat-square)](https://github.com/xOrcun/AntiEscape/network)
-[![GitHub issues](https://img.shields.io/github/issues/xOrcun/AntiEscape?style=flat-square)](https://github.com/xOrcun/AntiEscape/issues)
-[![GitHub contributors](https://img.shields.io/github/contributors/xOrcun/AntiEscape?style=flat-square)](https://github.com/xOrcun/AntiEscape/graphs/contributors)
+# 🛡️ AntiEscape
 
-> **Discord entegrasyonu, kapsamlı loglama ve çok dilli destek ile gelişmiş Minecraft sunucu oyuncu kontrol ve güvenlik sistemi.**
+**Minecraft için gelişmiş oyuncu kontrol, sorgu ve anti‑cheat güvenlik paketi.**
 
----
+Şüphelileri dondur, özel bir sohbette sorgula, envanterini incele, kanıt topla — ve alt hesapları, VPN'leri ve ban kaçıranları sunucuna zarar vermeden durdur.
 
-## 🌍 **Language / Dil Seçimi**
+[![Release](https://img.shields.io/github/v/release/xOrcun/AntiEscape?style=flat-square)](https://github.com/xOrcun/AntiEscape/releases)
+[![License](https://img.shields.io/github/license/xOrcun/AntiEscape?style=flat-square)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/xOrcun/AntiEscape?style=flat-square)](https://github.com/xOrcun/AntiEscape/stargazers)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.16%2B-brightgreen?style=flat-square)](https://www.spigotmc.org/)
+[![Discord](https://img.shields.io/badge/Discord-Kat%C4%B1l-7289DA?style=flat-square&logo=discord&logoColor=white)](https://orcunozturk.com/discord)
 
-### 🇹🇷 **Türkçe Kullanıcılar İçin:**
-**Türkçe dokümantasyon için bu dosyayı okuyabilirsiniz.**
+**🌍 Dil:** [English](README_EN.md) · **Türkçe**
 
-### 🇺🇸 **English Users:**
-**İngilizce dokümantasyon için [README.md](README.md) dosyasını inceleyin.**
+</div>
 
 ---
 
-## 🌟 **Özellikler**
+## 🎯 AntiEscape Nedir?
 
-### 🔒 **Temel Kontrol Sistemi**
-- **Oyuncu Kontrolü**: Oyuncuları kontrol altına al ve hareketlerini kısıtla
-- **Hareket Önleme**: Tüm oyuncu hareketlerini, ışınlanmalarını ve eylemlerini engelle
-- **Komut Engelleme**: Kontrol altındaki oyuncuların komut kullanmasını engelle
-- **Sohbet Kontrolü**: Yöneticiler için izole kontrol sohbet sistemi
-- **Eşya Düşürme Önleme**: Kontrol altındaki oyuncuların eşya düşürmesini engelle
-- **Hasar Koruması**: Kontrol altındaki oyuncuları saldırılardan koru
-- **Kendi Kendini Kontrol Etme Önleme**: Oyuncular kendilerini kontrol altına alamaz
+AntiEscape bir **yetkili moderasyon & güvenlik aracıdır**. Bir oyuncu hileden şüphelenildiğinde, yetkili onu **kontrole** alır — şüpheli dondurulur, özel bir sohbette izole edilir ve sorgulanır. Kaçmak için oyundan çıkarsa otomatik yasaklanır. Bu çekirdeğin etrafında AntiEscape tam bir **anti‑cheat güvenlik katmanı** sunar: alt hesap tespiti, VPN/proxy ve ülke engelleme, ban kaçırma uyarıları ve şüpheli aktivite izleme.
 
-### 🚀 **Gelişmiş Kontrol Sistemi**
-- **Oturum Yönetimi**: Zaman damgaları ile kontrol oturumlarını takip et
-- **Kontrol Geçmişi**: Tüm kontrol eylemlerinin tam geçmişi
-- **Oyuncu Notları**: Her oyuncu için not ekle ve yönet
-- **İstatistikler**: Kaçış denemelerini ve şüpheli aktiviteleri takip et
-- **Zaman Limitleri**: Maksimum kontrol süresi ile otomatik serbest bırakma
-- **Bildirimler**: BossBar, Title, ActionBar ve Ses bildirimleri
-- **Kaçış Takibi**: Oyuncular kontroldeyken çıktığında kayıt
-
-### 🛡️ **Gelişmiş Güvenlik Sistemi**
-- **IP Adresi Kontrolü**: IP adreslerini izle ve kısıtla
-- **VPN/Proxy Tespiti**: VPN bağlantılarını tespit et ve engelle
-- **Şüpheli Aktivite**: Hızlı hareketleri, komutları ve sohbeti izle
-- **Otomatik Ban Sistemi**: Güvenlik ihlalleri için otomatik banlama
-- **Beyaz Liste Sistemi**: Güvenilir oyuncular için güvenlik kontrollerini atla
-- **Güvenlik Loglama**: Kapsamlı güvenlik olay loglaması
-- **Ban Artırımı**: Tekrarlayan ihlaller için ban süresini artır
-
-### 📊 **Kapsamlı Loglama Sistemi**
-- **Ayrı Log Dosyaları**: Her olay türü için farklı log dosyaları
-- **Yapılandırılabilir Loglama**: Belirli log türlerini aç/kapat
-- **Log Rotasyonu**: Otomatik log dosyası rotasyonu ve sıkıştırma
-- **Olay Türleri**: Hareketler, komutlar, sohbet, hasar, eşyalar, kontrol, genel
-- **Detaylı Bilgi**: Zaman damgaları, oyuncu bilgileri, konum verileri
-
-### 🔗 **Discord Entegrasyonu**
-- **Webhook Sistemi**: Discord kanallarına bildirim gönder
-- **Özelleştirilebilir Embed'ler**: Tamamen özelleştirilebilir embed mesajları
-- **Olay Bildirimleri**: Kontrol başlangıcı/bitişi, kaçışlar, hareketler, komutlar
-- **Zengin Formatlama**: Özel renkler, küçük resimler, alanlar ve alt bilgiler
-- **Asenkron İşleme**: Sunucuyu bloke etmeyen webhook teslimi
-
-### 🌍 **Çok Dilli Destek**
-- **İngilizce ve Türkçe**: Kolay geçiş ile tam dil desteği
-- **Yapılandırılabilir Mesajlar**: Dil dosyaları ile tüm mesajlar özelleştirilebilir
-- **Kolay Lokalizasyon**: Yeni diller eklemek için basit yapı
-- **Otomatik Oluşturma**: Dil dosyaları otomatik olarak oluşturulur
-
-### 🔄 **Akıllı Sistem Özellikleri**
-- **Dinamik Komut Takma Adları**: Birden fazla ana komut aliası yapılandırın (örn. /ae, /anti)
-- **Akıllı Tab Tamamlama**: Bağlama duyarlı komut önerileri ve oyuncu otomatik tamamlama
-- **Gerçek Zamanlı İzleme**: Aktif kontrolleri ve oyuncu durumunu takip edin
-- **Performans Metrikleri**: Eklenti performansını ve kullanımını izleyin
-- **bStats Entegrasyonu**: Anonim kullanım istatistikleri
-- **Güncelleme Kontrolü**: Otomatik sürüm kontrolü ve bildirimler
+Her şey **yapılandırılabilir**, **çift dilli (TR/EN)** ve **Discord, PlaceholderAPI, SQLite/MySQL ve BungeeCord/Velocity** ile entegre.
 
 ---
 
-## 🚀 **Hızlı Başlangıç**
+## 📸 Önizleme
 
-### 📋 **Gereksinimler**
-- **Minecraft Sunucusu**: 1.16+ (Spigot/Paper/Bukkit)
-- **Java**: Java 8 veya üzeri
-- **İzinler**: Vault eklentisi (önerilen)
+> _Aşağıdaki görseller yer tutucudur. Kendi ekran görüntülerini `assets/` klasörüne (bu isimlerle) koy ya da linkleri değiştir._
 
-### 📥 **Kurulum**
+|  |  |
+|:---:|:---:|
+| ![Şüpheliyi kontrole alma](assets/preview-control.png)<br>**Şüpheliyi kontrole alma** | ![Özel kontrol sohbeti](assets/preview-chat.png)<br>**Özel sorgu sohbeti** |
+| ![Salt-okunur envanter](assets/preview-gui.png)<br>**Salt‑okunur envanter görüntüleyici** | ![Boss-bar geri sayımı](assets/preview-bossbar.png)<br>**Boss‑bar geri sayımı & otomatik bırakma** |
+| ![Discord webhook embed](assets/preview-discord.png)<br>**Discord webhook embed'leri** | ![Alt & IP tespiti](assets/preview-alts.png)<br>**Alt & IP tespiti** |
 
-1. **İndir** [Releases](https://github.com/xOrcun/AntiEscape/releases) sayfasından en son sürümü
-2. **Yerleştir** JAR dosyasını `plugins` klasörüne
-3. **Yeniden Başlat** sunucunu
-4. **Yapılandır** eklentiyi `config.yml` ile
-5. **Kur** Discord webhook'larını (isteğe bağlı)
+---
 
-### ⚙️ **Temel Yapılandırma**
+## ✨ Özellikler
+
+### 🔒 Kontrol & Sorgu
+- **Tam kontrol** — hareket, ışınlanma, uçuş, eğilme, koşma, eşya atma, komut ve savaşı aynı anda dondurur
+- **Hafif dondurma** (`/control freeze`) — oyuncuyu tam kontrole almadan yerinde tutar (sohbet serbest)
+- **İzole kontrol sohbeti** — yetkili ile şüpheli arasında özel kanal, diğer yetkililer için casus (spy) görünümü
+- **Envanter görüntüleyici** (`/control gui`) — oyuncunun envanterini, zırhını ve off‑hand'ini salt‑okunur gösterir
+- **Kanıt anlık kaydı** (`/control evidence`) — envanter, konum, can ve IP'yi zaman damgalı bir dosyaya döker
+- **Hazır sorular** (`/control ask`) — yapılandırılabilir sorgu sorularını şüpheliye gönderir
+- **Oturum devretme** (`/control transfer`) — aktif oturumu başka bir yetkiliye aktarır
+- **Süre limitleri** — belirli süre sonunda otomatik bırakma, **boss‑bar geri sayımı** ve uyarı başlığı/sesi
+- **Dondurma efektleri** — kontrol sırasında isteğe bağlı körlük/yavaşlık (yapılandırılabilir)
+- **Not, geçmiş & istatistik** (oyuncu bazlı)
+
+### 🛡️ Güvenlik & Anti‑Alt
+- **Kalıcı IP geçmişi** — her IP'de görülen tüm hesapları yeniden başlatmalar arasında hatırlar
+- **Alt hesap tespiti** (`/control ip <oyuncu/ip>`) — aynı IP'yi paylaşan tüm hesapları listeler
+- **Ban kaçırma uyarıları** — giren oyuncu yasaklı bir hesapla aynı IP'yi paylaşınca yetkilileri uyarır
+- **Gerçek VPN / proxy tespiti** — [ip‑api.com](https://ip-api.com/) ile (ücretsiz, API anahtarı gerekmez)
+- **Ülke engelleme** — ülke koduna göre izin listesi veya engelleme
+- **İzleme işaretleri** (`/control flag`) — şüpheli oyuncuyu işaretle; tekrar girince yetkililer uyarılır
+- **Şüpheli aktivite** — hızlı hareket / komut / sohbet / savaş tespiti
+- **Kademeli oto‑ban** — tekrar eden ihlallerde ban süresi giderek artar
+- **Whitelist** — güvenilir oyuncular güvenlik kontrollerini atlar
+- **IP başına maksimum hesap** sınırı
+
+### 🗄️ Depolama & Ağ
+- **Esnek depolama** — kontrol geçmişi **YAML**, **SQLite** (kurulum yok) veya **MySQL** (`storage.type`)
+- **BungeeCord / Velocity** — oto‑ban, ban kaçırma ve işaretli‑giriş uyarılarını **tüm** sunuculardaki yetkililere aktarır
+
+### 🔗 Entegrasyonlar
+- **Discord webhook** — kontrol, güvenlik ve aktivite olayları için zengin, tam özelleştirilebilir embed'ler
+- **PlaceholderAPI** — kontrol/güvenlik durumunu her yerde göster
+- **bStats** — anonim kullanım metrikleri · yerleşik **güncelleme kontrolü**
+
+### 🌍 Yerelleştirme
+- **Türkçe & İngilizce** hazır, her mesaj düzenlenebilir
+- **Dinamik komut alias'ları** — kendininkini ekle (`/ae`, `/anti`, `/kontrol` …)
+
+---
+
+## 🚀 Hızlı Başlangıç
+
+**Gereksinimler**
+- Spigot / Paper / Bukkit **1.16+**
+- **Java 8+**
+- *İsteğe bağlı:* PlaceholderAPI, bir ban eklentisi (özel `tempban` komutları için), MySQL (ağlar için)
+
+**Kurulum**
+1. En son JAR'ı [Releases](https://github.com/xOrcun/AntiEscape/releases) sayfasından indir
+2. Sunucunun `plugins/` klasörüne at
+3. Sunucuyu yeniden başlat
+4. Kontrol alanını ve dönüş noktasını ayarla:
+   ```
+   /control set area       # şüphelilerin tutulacağı yerde dur
+   /control set return      # bırakıldıktan sonra dönecekleri yerde dur
+   ```
+5. `config.yml` / `lang/` dosyalarını zevkine göre düzenle, ardından `/control reload`
+
+---
+
+## 🎮 Komutlar
+
+Ana komut: `/control` — alias'lar `/anti`, `/antiescape`, `/ae` (ve Türkçe `/kontrol`).
+
+### Kontrol & Sorgu
+| Komut | Açıklama |
+|---|---|
+| `/control take <oyuncu>` | Oyuncuyu tam kontrole al |
+| `/control end <oyuncu> [ban]` | Serbest bırak veya yasakla |
+| `/control freeze <oyuncu>` | Hafif dondurma (ışınlama yok) |
+| `/control chat [join <oyuncu>\|leave]` | Kontrol sohbetine katıl/ayrıl |
+| `/control gui <oyuncu>` | Salt‑okunur envanter görünümü |
+| `/control evidence <oyuncu>` | Durum anlık kaydını dosyaya al |
+| `/control ask <oyuncu> [numara]` | Hazır bir sorgu sorusu gönder |
+| `/control transfer <yetkili>` | Oturumunu başka yetkiliye devret |
+
+### Kayıtlar
+| Komut | Açıklama |
+|---|---|
+| `/control history <oyuncu>` | Kontrol geçmişi |
+| `/control notes <oyuncu> [add/clear/list] [not]` | Notları yönet |
+| `/control stats [oyuncu]` | Oyuncu / genel istatistik |
+
+### Güvenlik
+| Komut | Açıklama |
+|---|---|
+| `/control ip <oyuncu/ip>` | Aynı IP'yi paylaşan hesaplar (oyuncu **veya** IP ile) |
+| `/control flag <oyuncu/list/remove> [sebep]` | Oyuncuyu izlemeye al |
+| `/control whitelist <oyuncu> [add/remove/list] [sebep]` | Whitelist'i yönet |
+| `/control suspicious <oyuncu> [clear]` | Şüpheli aktivite sayısı |
+| `/control violations <oyuncu> [clear]` | İhlal sayısı |
+
+### Konumlar & Sistem
+| Komut | Açıklama |
+|---|---|
+| `/control set <area/return>` · `/control delete <area/spawn>` | Kontrol konumlarını yönet |
+| `/control logs <list/clear/clear-all>` | Log dosyalarını yönet |
+| `/control discord test` | Discord webhook'unu test et |
+| `/control reload` · `/control version` · `/control help` | Sistem komutları |
+
+---
+
+## 🔐 İzinler
+
+| Node | Verdiği |
+|---|---|
+| `antiescape.general` | Tüm yetkili komutları |
+| `antiescape.chat` | Kontrol sohbetine erişim |
+| `antiescape.update.notify` | Girişte güncelleme bildirimi |
+| `antiescape.bypass.cooldown` | Kontrol komutu bekleme süresini atla |
+
+---
+
+## 🧩 PlaceholderAPI
+
+| Placeholder | Döndürür |
+|---|---|
+| `%antiescape_controlled%` | Evet/Hayır — kontrolde mi |
+| `%antiescape_whitelisted%` | Evet/Hayır — whitelist'te mi |
+| `%antiescape_violations%` | Güvenlik ihlali sayısı |
+| `%antiescape_suspicious%` | Şüpheli aktivite sayısı |
+| `%antiescape_escape_attempts%` | Kontrol sırasındaki kaçış denemeleri |
+
+---
+
+## 🗄️ Depolama
 
 ```yaml
-# Temel ayarlar
-prefix: "&6ᴀɴᴛɪᴇѕᴄᴀᴘᴇ &8▸ &7"
-language: "tr"
-debug: false
-
-# Kontrol konumları
-control-location: "none"  # /control set area ile ayarla
-control-spawn-location: "none"  # /control set return ile ayarla
-
-# Otomatik ban sistemi
-auto-ban:
-  enabled: true
-  normal-ban:
-    duration: "1d"
-    reason: "Güvenlik ihlali tespit edildi"
-  escape-ban:
-    duration: "7d"
-    reason: "Kontrol sırasında kaçış denemesi"
-  movement-ban:
-    enabled: false
-    duration: "1h"
-    reason: "Kontrol sırasında hareket ihlali"
-    max-violations: 3
-  ban-command: "tempban %player% %duration% %reason%"
+storage:
+  type: "yaml"   # yaml | sqlite | mysql
+  mysql:
+    host: "localhost"
+    port: 3306
+    database: "antiescape"
+    username: "root"
+    password: ""
 ```
+- **yaml** — kurulum gerekmez (varsayılan)
+- **sqlite** — tek `data/antiescape.db` dosyası, sunucu gerekmez
+- **mysql** — paylaşımlı veritabanı, BungeeCord/Velocity ağları için önerilir
 
----
+## 🌐 BungeeCord / Velocity
 
-## 📖 **Komutlar**
-
-### 🔧 **Ana Komutlar**
-| Komut | Açıklama | İzin |
-|-------|-----------|------|
-| `/control help` | Yardım menüsünü göster | `antiescape.general` |
-| `/control take <oyuncu>` | Bir oyuncuyu kontrol altına al | `antiescape.general` |
-| `/control end <oyuncu> [ban]` | Kontrolü bitir veya oyuncuyu banla | `antiescape.general` |
-| `/control chat <join/leave>` | Kontrol sohbetine katıl/ayrıl | `antiescape.general` |
-
-### 📍 **Konum Komutları**
-| Komut | Açıklama | İzin |
-|-------|-----------|------|
-| `/control set area` | Kontrol alanını ayarla | `antiescape.general` |
-| `/control set return` | Dönüş konumunu ayarla | `antiescape.general` |
-| `/control delete area` | Kontrol alanını sil | `antiescape.general` |
-| `/control delete spawn` | Dönüş konumunu sil | `antiescape.general` |
-
-### 🔍 **Gelişmiş Kontrol Komutları**
-| Komut | Açıklama | İzin |
-|-------|-----------|------|
-| `/control history <oyuncu>` | Kontrol geçmişini göster | `antiescape.general` |
-| `/control notes <add/clear/list> <oyuncu>` | Oyuncu notlarını yönet | `antiescape.general` |
-| `/control stats <oyuncu>` | Oyuncu istatistiklerini göster | `antiescape.general` |
-
-### 🛡️ **Güvenlik Komutları**
-| Komut | Açıklama | İzin |
-|-------|-----------|------|
-| `/control whitelist <add/remove> <oyuncu> [sebep]` | Beyaz listeyi yönet | `antiescape.general` |
-| `/control suspicious <oyuncu> [clear]` | Şüpheli aktiviteyi kontrol et | `antiescape.general` |
-| `/control violations <oyuncu> [clear]` | İhlal sayısını kontrol et | `antiescape.general` |
-| `/control ip <ip> [oyuncu]` | IP bilgilerini kontrol et | `antiescape.general` |
-
-### 📊 **Sistem Komutları**
-| Komut | Açıklama | İzin |
-|-------|-----------|------|
-| `/control logs <list/clear/clear-all>` | Log dosyalarını yönet | `antiescape.general` |
-| `/control discord test` | Discord webhook'unu test et | `antiescape.general` |
-| `/control reload` | Yapılandırmayı yeniden yükle | `antiescape.general` |
-| `/control version` | Eklenti bilgilerini göster | `antiescape.general` |
-
-### 🔄 **Dinamik Komut Takma Adları**
-Eklenti artık dil dosyalarınızda (`en.yml`, `tr.yml`, vb.) yapılandırılabilen dinamik ana komut aliaslarını desteklemektedir. Varsayılan aliaslar:
-- `/control` (Birincil)
-- `/anti`
-- `/ae`
-
-Kendi aliaslarınızı dil dosyasındaki `main-command-aliases` bölümüne ekleyebilirsiniz.
-
----
-
-## 🔐 **İzinler**
-
-### 📋 **İzin Düğümleri**
 ```yaml
-antiescape.general          # Tüm temel komutlara erişim
-antiescape.chat            # Kontrol sohbetine erişim
-antiescape.update.notify   # Güncelleme bildirimlerini al
+bungeecord:
+  enabled: false   # her alt sunucuda true yap
 ```
+Etkinleştirildiğinde **oto‑ban**, **ban kaçırma** ve **işaretli‑giriş** uyarıları tüm ağdaki yetkililere yayınlanır.
 
 ---
 
-## 📁 **Dosya Yapısı**
+## 🔗 Discord
 
-```
-AntiEscape/
-├── config.yml              # Ana yapılandırma
-├── webhook.yml             # Discord webhook ayarları
-├── lang/
-│   ├── en.yml             # İngilizce dil dosyası
-│   └── tr.yml             # Türkçe dil dosyası
-├── logs/                   # Log dosyaları dizini
-│   ├── antiescape-moves.log
-│   ├── antiescape-commands.log
-│   ├── antiescape-chat.log
-│   ├── antiescape-damage.log
-│   ├── antiescape-items.log
-│   ├── antiescape-control.log
-│   └── antiescape-general.log
-└── data/                   # Veri dosyaları
-    ├── control-history.yml # Kontrol geçmişi
-    ├── notes.yml          # Oyuncu notları
-    └── whitelist.yml      # Güvenlik beyaz listesi
-```
+`webhook.yml` dosyasına webhook URL'ini gir; kontrol başlangıç/bitiş, kaçışlar, güvenlik banları ve oyuncu aktivitesi için tam özelleştirilebilir embed'ler al. Gönderim asenkron — ana thread'de takılma olmaz.
 
 ---
 
-## 🔧 **Yapılandırma**
+## ⚙️ Kaynaktan Derleme
 
-### 📝 **Ana Yapılandırma (config.yml)**
-```yaml
-# Dil ve Debug
-language: "tr"
-debug: false
-
-# Loglama Sistemi
-logging:
-  enabled: true
-  log-moves: true
-  log-commands: true
-  log-chat: true
-  log-damage: true
-  log-items: true
-  log-control: true
-  log-general: true
-  rotation:
-    enabled: true
-    max-size: "10MB"
-    max-files: 5
-    compress: true
-
-# Gelişmiş Kontrol Sistemi
-advanced-control:
-  enabled: true
-  time-limits:
-    enabled: true
-    max-duration: 3600
-    warning-time: 300
-    auto-release: true
-  history:
-    enabled: true
-    max-entries: 1000
-  notes:
-    enabled: true
-    max-notes: 10
-    note-length: 200
-  notifications:
-    enabled: true
-    action-bar: true
-    title: true
-    sound: true
-    boss-bar: true
-
-# Gelişmiş Güvenlik Sistemi
-advanced-security:
-  enabled: true
-  ip-control:
-    enabled: true
-    max-accounts-per-ip: 3
-  vpn-detection:
-    enabled: false
-    block-vpn: false
-  suspicious-activity:
-    enabled: false
-    threshold: 5
-    time-window: 10
-  auto-ban:
-    enabled: true
-    escape-attempts: 3
-    suspicious-activity: 5
-    vpn-usage: 1
-    escalation:
-      enabled: true
-      multiplier: 2
-      max-duration: "1m"
-```
-
-### 🔗 **Discord Webhook (webhook.yml)**
-```yaml
-discord:
-  enabled: true
-  webhook-url: "WEBHOOK_URL_BURAYA"
-  bot-name: "AntiEscape Bot"
-  bot-avatar: ""
-
-embeds:
-  control:
-    start:
-      title: "🔒 Kontrol Başladı"
-      description: "**%target%** **%controller%** tarafından kontrol altına alındı"
-      color: "#FF6B6B"
-      thumbnail: "%target_avatar%"
-    end:
-      title: "✅ Serbest Bırakıldı"
-      description: "**%target%** **%controller%** tarafından serbest bırakıldı"
-      color: "#51CF66"
-    escape:
-      title: "🚨 Kaçış Denemesi"
-      description: "**%target%** kontrol sırasında kaçmaya çalıştı"
-      color: "#FFA500"
-  movement:
-    title: "🚶 Hareket Denemesi"
-    description: "**%player%** kontrol altındayken hareket etmeye çalıştı"
-    color: "#FF6B6B"
-```
-
----
-
-## 🌍 **Dil Desteği**
-
-### 🇹🇷 **Türkçe (tr.yml)**
-```yaml
-no-permission: "&cBu komutu kullanma yetkiniz yok!"
-control-started: "&a%player% artık kontrol altında!"
-control-finished-clean: "&a%player% kontrolden çıkarıldı!"
-control-finished-ban: "&c%player% banlandı!"
-```
-
-### 🇺🇸 **English (en.yml)**
-```yaml
-no-permission: "&cYou don't have permission to use this command!"
-control-started: "&a%player% is now under control!"
-control-finished-clean: "&a%player% has been released from control!"
-control-finished-ban: "&c%player% has been banned!"
-```
-
----
-
-## 📊 **Loglama Sistemi**
-
-### 📝 **Log Türleri**
-- **Hareketler**: Oyuncu hareket denemeleri
-- **Komutlar**: Komut yürütme denemeleri
-- **Sohbet**: Sohbet mesajları
-- **Hasar**: Hasar olayları
-- **Eşyalar**: Eşya düşürme denemeleri
-- **Kontrol**: Kontrol başlangıç/bitiş olayları
-- **Genel**: Genel eklenti olayları
-
-### 🔄 **Log Rotasyonu**
-- **Maksimum Boyut**: Log dosyası başına 10MB
-- **Maksimum Dosya**: 5 yedek dosya
-- **Sıkıştırma**: Eski logların otomatik sıkıştırılması
-
----
-
-## 🛡️ **Güvenlik Özellikleri**
-
-### 🔍 **IP Kontrolü**
-- IP başına birden fazla hesabı izle
-- Ülke bazlı kısıtlamalar
-- Otomatik şüpheli aktivite tespiti
-
-### 🚫 **VPN Tespiti**
-- Gerçek zamanlı VPN/Proxy tespiti
-- Yapılandırılabilir engelleme politikaları
-- Güvenilir VPN'ler için beyaz liste
-
-### ⚠️ **Şüpheli Aktivite**
-- Hızlı hareket tespiti
-- Komut spam önleme
-- Sohbet taşkını koruması
-- Otomatik eylem loglaması
-
-### 🚨 **Otomatik Ban Sistemi**
-- **Normal Banlar**: Güvenlik ihlalleri için
-- **Kaçış Banları**: Oyuncular kontroldeyken çıktığında
-- **Hareket Banları**: Hareket ihlalleri için (yapılandırılabilir)
-- **Ban Artırımı**: Tekrarlayan ihlaller için süreyi artır
-
----
-
-## 🔗 **Discord Entegrasyonu**
-
-### 📢 **Webhook Olayları**
-- **Kontrol Olayları**: Başlangıç, bitiş, kaçış denemeleri
-- **Oyuncu Eylemleri**: Hareketler, komutlar, sohbet
-- **Güvenlik Olayları**: VPN tespiti, şüpheli aktivite
-- **Sistem Olayları**: Eklenti güncellemeleri, hatalar
-
-### 🎨 **Özelleştirilebilir Embed'ler**
-- Özel başlıklar ve açıklamalar
-- Yapılandırılabilir renkler ve küçük resimler
-- Dinamik alan oluşturma
-- Alt bilgi özelleştirme
-
----
-
-## 📈 **Performans**
-
-### ⚡ **Optimizasyonlar**
-- Asenkron webhook teslimi
-- Verimli veri yapıları
-- Yapılandırılabilir log seviyeleri
-- Bellek verimli önbellekleme
-
-### 📊 **İzleme**
-- Gerçek zamanlı performans metrikleri
-- Bellek kullanım takibi
-- Olay işleme istatistikleri
-- bStats entegrasyonu
-
----
-
-## 🚀 **Gelişmiş Özellikler**
-
-### 🎯 **Kontrol Oturumları**
-- UUID'ler ile oturum takibi
-- Süre izleme
-- Kaçış denemesi kaydı
-- Otomatik temizlik
-
-### 📝 **Oyuncu Notları**
-- Kalıcı not depolama
-- Zaman damgası takibi
-- Not uzunluğu limitleri
-- Kolay yönetim komutları
-
-### 📊 **İstatistik Sistemi**
-- Kontrol süresi takibi
-- Kaçış denemesi sayımı
-- Şüpheli aktivite izleme
-- IP adresi takibi
-
-### 🔄 **Tab Tamamlama**
-- Akıllı komut önerileri
-- Oyuncu adı otomatik tamamlama
-- Bağlama duyarlı tamamlamalar
-- ArrayIndexOutOfBoundsException yok
-
----
-
-## 🔧 **Geliştirme**
-
-### 🛠️ **Kaynak Koddan Derleme**
 ```bash
-# Depoyu klonla
 git clone https://github.com/xOrcun/AntiEscape.git
-
-# Dizine git
 cd AntiEscape
-
-# Maven ile derle
-mvn clean package
+mvn clean package     # çıktı: target/AntiEscape-<sürüm>.jar
 ```
-
-### 📦 **Bağımlılıklar**
-- **Bukkit/Spigot API**: Ana Minecraft sunucu API'si (1.16.5+)
-- **Gson**: JSON işleme
-- **bStats**: Anonim kullanım istatistikleri
-- **Vault**: İzin sistemi entegrasyonu
-
-### 🧪 **Test Etme**
-- Spigot 1.16+ üzerinde test edildi
-- Paper sunucuları ile uyumlu
-- Bukkit uyumluluğu doğrulandı
-- Büyük sunucularda performans test edildi
+Veritabanı sürücüleri (SQLite/MySQL) JAR'a gömülür (shade), ekstra indirme gerekmez.
 
 ---
 
-## 📋 **Değişiklik Geçmişi**
+## 💬 Destek & Bağlantılar
 
-### 🆕 **Sürüm 1.4-Beta**
-- **Dinamik Komut Takma Adları**: Ana komut için yapılandırılabilir aliaslar (/ae, /anti vb.) eklendi.
-- **Performans İyileştirmeleri**: Komut işleme ve veri yönetimi optimize edildi.
-- **Hata Düzeltmeleri**: Tab tamamlama ve mesaj formatlama sorunları giderildi.
-- **Gelişmiş Yapılandırma**: Yeni ayarlar ve esnek mesaj sistemi eklendi.
-
-### 🔄 **Sürüm 1.3-Beta**
-- **Gelişmiş Kontrol Sistemi**: Oturum yönetimi, geçmiş takibi, oyuncu notları
-- **Gelişmiş Güvenlik Sistemi**: IP kontrolü, VPN tespiti, şüpheli aktivite izleme
-- **Kapsamlı Loglama**: Her olay türü için ayrı log dosyaları
-- **Discord Entegrasyonu**: Zengin webhook sistemi ve özelleştirilebilir embed'ler
-- **Çok Dilli Destek**: İngilizce ve Türkçe ile otomatik oluşturma
-- **Tab Tamamlama**: Akıllı komut önerileri ve oyuncu otomatik tamamlama
-- **Otomatik Ban Sistemi**: Yapılandırılabilir ban süreleri ve artırım
-- **Performans İyileştirmeleri**: Asenkron işlemler ve verimli veri yapıları
-
-### 🔄 **Sürüm 1.2.0**
-- Gelişmiş kontrol sistemi
-- Temel loglama uygulaması
-- Discord webhook desteği
-- Çok dilli çerçeve
-
-### 🆕 **Sürüm 1.1.0**
-- Ana kontrol sistemi
-- Hareket önleme
-- Komut engelleme
-- Sohbet izolasyonu
-
----
-
-## 🤝 **Katkıda Bulunma**
-
-Katkılarınızı bekliyoruz! Lütfen sorunları, özellik isteklerini veya pull request'leri göndermekten çekinmeyin.
-
-### 📝 **Nasıl Katkıda Bulunulur**
-1. Depoyu fork edin
-2. Bir özellik dalı oluşturun
-3. Değişikliklerinizi yapın
-4. Pull request gönderin
-
-### 🐛 **Sorun Bildirme**
-- GitHub sorun takipçisini kullanın
-- Detaylı bilgi sağlayın
-- Mümkünse sunucu loglarını ekleyin
-- Minecraft sürümünü belirtin
-
----
-
-## 📄 **Lisans**
-
-Bu proje **MIT Lisansı** altında lisanslanmıştır - detaylar için [LICENSE](LICENSE) dosyasına bakın.
-
----
-
-## 🙏 **Teşekkürler**
-
-- **Spigot Topluluğu** mükemmel Bukkit API'si için
-- **bStats Ekibi** anonim kullanım istatistikleri için
-- Bu eklentiyi geliştirmeye yardım eden **Tüm Katkıda Bulunanlar**
-
----
-
-## 📞 **Destek**
-
-### 🔗 **Bağlantılar**
-- **GitHub**: [https://github.com/xOrcun/AntiEscape](https://github.com/xOrcun/AntiEscape)
-- **Discord**: [https://orcunozturk.com/discord](https://orcunozturk.com/discord)
-- **Website**: [https://orcunozturk.com](https://orcunozturk.com)
-
-### 💬 **Yardım Alma**
-- **Discord Sunucusu**: Destek için topluluğumuza katılın
-- **GitHub Sorunları**: Hataları bildirin ve özellik isteyin
-- **Dokümantasyon**: Yaygın çözümler için bu README'yi kontrol edin
+- 🐙 **GitHub:** [github.com/xOrcun/AntiEscape](https://github.com/xOrcun/AntiEscape)
+- 💬 **Discord:** [orcunozturk.com/discord](https://orcunozturk.com/discord)
+- 🌐 **Web sitesi:** [orcunozturk.com](https://orcunozturk.com)
+- 🐛 **Hata & öneri:** [GitHub Issues](https://github.com/xOrcun/AntiEscape/issues)
 
 ---
 
 <div align="center">
 
-**❤️ ile [Orcun Ozturk](https://github.com/orcunozturk) tarafından yapıldı**
+**[xOrcun](https://github.com/xOrcun) tarafından ❤️ ile yapıldı** · [MIT Lisansı](LICENSE) altında
 
-[![GitHub](https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xOrcun)
-[![Discord](https://img.shields.io/badge/Discord-7289DA?style=for-the-badge&logo=discord&logoColor=white)](https://orcunozturk.com/discord)
-[![Website](https://img.shields.io/badge/Website-FF6B6B?style=for-the-badge&logo=website&logoColor=white)](https://orcunozturk.com)
+AntiEscape sunucuna faydalı olduysa bir ⭐ bırakmayı düşün — çok yardımcı oluyor!
 
-</div> 
+</div>

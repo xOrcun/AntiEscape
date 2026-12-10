@@ -1,0 +1,225 @@
+<div align="center">
+
+# 🛡️ AntiEscape
+
+**Advanced player control, interrogation & anti‑cheat security suite for Minecraft.**
+
+Freeze suspects, interrogate them in an isolated chat, inspect their inventory, capture evidence — and shut down alts, VPNs and ban evaders before they hurt your server.
+
+[![Release](https://img.shields.io/github/v/release/xOrcun/AntiEscape?style=flat-square)](https://github.com/xOrcun/AntiEscape/releases)
+[![License](https://img.shields.io/github/license/xOrcun/AntiEscape?style=flat-square)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/xOrcun/AntiEscape?style=flat-square)](https://github.com/xOrcun/AntiEscape/stargazers)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.16%2B-brightgreen?style=flat-square)](https://www.spigotmc.org/)
+[![Discord](https://img.shields.io/badge/Discord-Join-7289DA?style=flat-square&logo=discord&logoColor=white)](https://orcunozturk.com/discord)
+
+**🌍 Language:** **English** · [Türkçe](README_TR.md)
+
+</div>
+
+---
+
+## 🎯 What is AntiEscape?
+
+AntiEscape is a **staff moderation & security toolkit**. When a player is suspected of cheating, a staff member takes them into **control** — the suspect is frozen, isolated in a private chat, and questioned. If they log out to escape, they get auto‑banned. Around this core, AntiEscape adds a full **anti‑cheat security layer**: alt detection, VPN/proxy & country blocking, ban‑evasion alerts, and suspicious‑activity monitoring.
+
+Everything is **configurable**, **multi‑language (EN/TR)**, and integrates with **Discord, PlaceholderAPI, SQLite/MySQL and BungeeCord/Velocity**.
+
+---
+
+## 📸 Preview
+
+> _The images below are placeholders. Drop your own screenshots into the `assets/` folder (keeping these names), or replace the links._
+
+|  |  |
+|:---:|:---:|
+| ![Taking a suspect into control](assets/preview-control.png)<br>**Taking a suspect into control** | ![Private control chat](assets/preview-chat.png)<br>**Private interrogation chat** |
+| ![Read-only inventory viewer](assets/preview-gui.png)<br>**Read‑only inventory viewer** | ![Boss-bar countdown](assets/preview-bossbar.png)<br>**Boss‑bar countdown & auto‑release** |
+| ![Discord webhook embeds](assets/preview-discord.png)<br>**Discord webhook embeds** | ![Alt & IP detection](assets/preview-alts.png)<br>**Alt & IP detection** |
+
+---
+
+## ✨ Features
+
+### 🔒 Control & Interrogation
+- **Full control** — freeze movement, teleport, flight, sneaking, sprinting, item drops, commands and combat all at once
+- **Lightweight freeze** (`/control freeze`) — pin a player in place without full control (chat stays free)
+- **Isolated control chat** — a private channel between staff and suspect, with a spy view for other staff
+- **Inventory viewer** (`/control gui`) — read‑only look at a player's inventory, armor & off‑hand
+- **Evidence snapshots** (`/control evidence`) — dump inventory, location, health & IP to a timestamped file
+- **Preset questions** (`/control ask`) — fire configurable interrogation questions at the suspect
+- **Session transfer** (`/control transfer`) — hand an active session to another staff member
+- **Time limits** — auto‑release after a set duration, with a **boss‑bar countdown** and warning title/sound
+- **Freeze effects** — optional blindness/slowness while controlled (configurable)
+- **Notes, history & stats** per player
+
+### 🛡️ Security & Anti‑Alt
+- **Persistent IP history** — remembers every account seen on each IP, across restarts
+- **Alt detection** (`/control ip <player/ip>`) — list every account that has shared an IP
+- **Ban‑evasion alerts** — warns staff when a joining player shares an IP with a banned account
+- **Real VPN / proxy detection** — powered by [ip‑api.com](https://ip-api.com/) (free, no API key required)
+- **Country blocking** — allow‑list or block by country code
+- **Watch flags** (`/control flag`) — mark a suspicious player; staff are alerted when they rejoin
+- **Suspicious activity** — rapid movement / command / chat / combat detection
+- **Auto‑ban with escalation** — repeat offenders get progressively longer bans
+- **Whitelist** — trusted players bypass security checks
+- **Max accounts per IP** limiting
+
+### 🗄️ Storage & Network
+- **Flexible storage** — control history in **YAML**, **SQLite** (zero setup) or **MySQL** (`storage.type`)
+- **BungeeCord / Velocity** — relay auto‑ban, ban‑evasion and flagged‑join alerts to staff on **all** servers
+
+### 🔗 Integrations
+- **Discord webhooks** — rich, fully customizable embeds for control, security & activity events
+- **PlaceholderAPI** — expose control/security status anywhere
+- **bStats** — anonymous usage metrics · **Update checker** built in
+
+### 🌍 Localization
+- **English & Turkish** out of the box, every message editable
+- **Dynamic command aliases** — add your own (`/ae`, `/anti`, `/kontrol` …)
+
+---
+
+## 🚀 Quick Start
+
+**Requirements**
+- Spigot / Paper / Bukkit **1.16+**
+- **Java 8+**
+- *Optional:* PlaceholderAPI, a ban plugin (for custom `tempban` commands), MySQL (for networks)
+
+**Install**
+1. Download the latest JAR from [Releases](https://github.com/xOrcun/AntiEscape/releases)
+2. Drop it into your server's `plugins/` folder
+3. Restart the server
+4. Set the control area & return point:
+   ```
+   /control set area       # stand where suspects should be held
+   /control set return     # stand where they return after release
+   ```
+5. Edit `config.yml` / `lang/` to taste, then `/control reload`
+
+---
+
+## 🎮 Commands
+
+Main command: `/control` — aliases `/anti`, `/antiescape`, `/ae` (and `/kontrol` in Turkish).
+
+### Control & Interrogation
+| Command | Description |
+|---|---|
+| `/control take <player>` | Put a player under full control |
+| `/control end <player> [ban]` | Release, or ban the player |
+| `/control freeze <player>` | Lightweight freeze (no teleport) |
+| `/control chat [join <player>\|leave]` | Join/leave control chat |
+| `/control gui <player>` | Read‑only inventory view |
+| `/control evidence <player>` | Save a state snapshot to file |
+| `/control ask <player> [number]` | Send a preset interrogation question |
+| `/control transfer <staff>` | Transfer your session to another staff |
+
+### Records
+| Command | Description |
+|---|---|
+| `/control history <player>` | Control history |
+| `/control notes <player> [add/clear/list] [note]` | Manage notes |
+| `/control stats [player]` | Player / global statistics |
+
+### Security
+| Command | Description |
+|---|---|
+| `/control ip <player/ip>` | Accounts sharing an IP (by player **or** IP) |
+| `/control flag <player/list/remove> [reason]` | Watch‑flag a player |
+| `/control whitelist <player> [add/remove/list] [reason]` | Manage whitelist |
+| `/control suspicious <player> [clear]` | Suspicious‑activity count |
+| `/control violations <player> [clear]` | Violation count |
+
+### Locations & System
+| Command | Description |
+|---|---|
+| `/control set <area/return>` · `/control delete <area/spawn>` | Manage control locations |
+| `/control logs <list/clear/clear-all>` | Manage log files |
+| `/control discord test` | Test the Discord webhook |
+| `/control reload` · `/control version` · `/control help` | System commands |
+
+---
+
+## 🔐 Permissions
+
+| Node | Grants |
+|---|---|
+| `antiescape.general` | All staff commands |
+| `antiescape.chat` | Access to control chat |
+| `antiescape.update.notify` | Update notifications on join |
+| `antiescape.bypass.cooldown` | Bypass the control command cooldown |
+
+---
+
+## 🧩 PlaceholderAPI
+
+| Placeholder | Returns |
+|---|---|
+| `%antiescape_controlled%` | Yes/No — under control |
+| `%antiescape_whitelisted%` | Yes/No — security whitelisted |
+| `%antiescape_violations%` | Security violation count |
+| `%antiescape_suspicious%` | Suspicious activity count |
+| `%antiescape_escape_attempts%` | Escape attempts during control |
+
+---
+
+## 🗄️ Storage
+
+```yaml
+storage:
+  type: "yaml"   # yaml | sqlite | mysql
+  mysql:
+    host: "localhost"
+    port: 3306
+    database: "antiescape"
+    username: "root"
+    password: ""
+```
+- **yaml** — zero setup (default)
+- **sqlite** — single `data/antiescape.db` file, no server needed
+- **mysql** — shared database, recommended for BungeeCord/Velocity networks
+
+## 🌐 BungeeCord / Velocity
+
+```yaml
+bungeecord:
+  enabled: false   # set true on each backend server
+```
+When enabled, **auto‑ban**, **ban‑evasion** and **flagged‑join** alerts are broadcast to staff across your entire network.
+
+---
+
+## 🔗 Discord
+
+Configure `webhook.yml` with your webhook URL to receive fully customizable embeds for control start/end, escapes, security bans and player activity. Delivery is asynchronous — no lag on your main thread.
+
+---
+
+## ⚙️ Building from Source
+
+```bash
+git clone https://github.com/xOrcun/AntiEscape.git
+cd AntiEscape
+mvn clean package     # output: target/AntiEscape-<version>.jar
+```
+Database drivers (SQLite/MySQL) are shaded into the JAR, so no extra downloads are needed.
+
+---
+
+## 💬 Support & Links
+
+- 🐙 **GitHub:** [github.com/xOrcun/AntiEscape](https://github.com/xOrcun/AntiEscape)
+- 💬 **Discord:** [orcunozturk.com/discord](https://orcunozturk.com/discord)
+- 🌐 **Website:** [orcunozturk.com](https://orcunozturk.com)
+- 🐛 **Bugs & features:** [GitHub Issues](https://github.com/xOrcun/AntiEscape/issues)
+
+---
+
+<div align="center">
+
+**Made with ❤️ by [xOrcun](https://github.com/xOrcun)** · Licensed under the [MIT License](LICENSE)
+
+If AntiEscape helps your server, consider leaving a ⭐ — it really helps!
+
+</div>
