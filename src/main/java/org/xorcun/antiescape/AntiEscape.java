@@ -24,6 +24,7 @@ import org.xorcun.antiescape.listeners.ControlListener;
 import org.xorcun.antiescape.integrations.AntiCheatHookManager;
 import org.xorcun.antiescape.integrations.BanIntegration;
 import org.xorcun.antiescape.transcript.TranscriptManager;
+import org.xorcun.antiescape.client.ClientInfoManager;
 import org.xorcun.antiescape.util.ConfigMigrator;
 import org.bukkit.command.SimpleCommandMap;
 import org.bukkit.command.PluginCommand;
@@ -54,6 +55,7 @@ public class AntiEscape extends JavaPlugin {
     private AntiCheatHookManager antiCheatHookManager;
     private BanIntegration banIntegration;
     private TranscriptManager transcriptManager;
+    private ClientInfoManager clientInfoManager;
 
     // --- GETTERS & SETTERS FOR MODULAR COMMANDS --- //
     public Location getControlArea() { return controlArea; }
@@ -78,6 +80,7 @@ public class AntiEscape extends JavaPlugin {
     public BungeeManager getBungeeManager() { return bungeeManager; }
     public BanIntegration getBanIntegration() { return banIntegration; }
     public TranscriptManager getTranscriptManager() { return transcriptManager; }
+    public ClientInfoManager getClientInfoManager() { return clientInfoManager; }
     // ---------------------------------------------- //
 
     public void reloadPluginSettings() {
@@ -91,6 +94,10 @@ public class AntiEscape extends JavaPlugin {
         if (antiCheatHookManager != null) {
             antiCheatHookManager.stop();
             antiCheatHookManager.start();
+        }
+        if (clientInfoManager != null) {
+            clientInfoManager.stop();
+            clientInfoManager.start();
         }
         if (banIntegration != null) {
             banIntegration.stop();
@@ -177,6 +184,10 @@ public class AntiEscape extends JavaPlugin {
         transcriptManager = new TranscriptManager(this);
         getServer().getPluginManager().registerEvents(transcriptManager, this);
 
+        // Client brand / plugin channel detection
+        clientInfoManager = new ClientInfoManager(this);
+        clientInfoManager.start();
+
         // LiteBans / AdvancedBan bans for ban-evasion checks (skipped when not installed)
         banIntegration = new BanIntegration(this);
         banIntegration.start();
@@ -220,6 +231,9 @@ public class AntiEscape extends JavaPlugin {
         }
         if (antiCheatHookManager != null) {
             antiCheatHookManager.stop();
+        }
+        if (clientInfoManager != null) {
+            clientInfoManager.stop();
         }
         if (banIntegration != null) {
             banIntegration.stop();

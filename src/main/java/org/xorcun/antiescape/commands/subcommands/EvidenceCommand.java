@@ -93,6 +93,14 @@ public class EvidenceCommand extends SubCommand {
         sb.append(String.format("Health: %.1f / %.1f%n", target.getHealth(), target.getMaxHealth()));
         sb.append("Held item: ").append(describe(target.getInventory().getItemInMainHand())).append("\n");
 
+        if (plugin.getClientInfoManager() != null && plugin.getConfig().getBoolean("client-detection.enabled", true)) {
+            String brand = plugin.getClientInfoManager().getBrand(target);
+            java.util.List<String> channels = plugin.getClientInfoManager().getChannels(target);
+            sb.append("\n--- Client (reported by the client, can be faked) ---\n");
+            sb.append("Brand: ").append(brand != null ? brand : "unknown").append("\n");
+            sb.append("Channels: ").append(channels.isEmpty() ? "none" : String.join(", ", channels)).append("\n");
+        }
+
         sb.append("\n--- Armor ---\n");
         for (ItemStack armor : target.getInventory().getArmorContents()) {
             if (armor != null && armor.getType().name().equals("AIR") == false) {

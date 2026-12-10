@@ -170,6 +170,17 @@ transcript-reason-escaped: "Player logged out (escape)"
 transcript-reason-shutdown: "Server stopped"
 transcript-discord-message: "📄 Control transcript: **%target%** — %reason% (%duration%)"
 
+# Client detection
+client-alert: "&c[Client] &e%player% &7joined with a suspicious client: &f%match%"
+client-auto-flag-reason: "Suspicious client: %match%"
+client-unknown: "unknown"
+gui-client-item: "&bClient info"
+gui-client-brand: "&7Client: &f%brand%"
+gui-client-channels: "&7Plugin channels (%count%):"
+gui-client-more: "&8... and %count% more"
+gui-client-note: "&8Reported by the client; it can be faked."
+transcript-client: "Client: %brand% | Channels: %channels%"
+
 # Inventory View GUI
 gui-usage: "&cUsage: /%main_command% gui <player>"
 gui-title: "&8Inventory: %player%"

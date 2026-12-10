@@ -170,6 +170,17 @@ transcript-reason-escaped: "Oyuncu çıkış yaptı (kaçış)"
 transcript-reason-shutdown: "Sunucu kapandı"
 transcript-discord-message: "📄 Kontrol dökümü: **%target%** — %reason% (%duration%)"
 
+# İstemci tespiti
+client-alert: "&c[İstemci] &e%player% &7şüpheli bir istemciyle girdi: &f%match%"
+client-auto-flag-reason: "Şüpheli istemci: %match%"
+client-unknown: "bilinmiyor"
+gui-client-item: "&bİstemci bilgisi"
+gui-client-brand: "&7İstemci: &f%brand%"
+gui-client-channels: "&7Eklenti kanalları (%count%):"
+gui-client-more: "&8... ve %count% tane daha"
+gui-client-note: "&8İstemcinin kendi bildirdiği bilgidir, sahte olabilir."
+transcript-client: "İstemci: %brand% | Kanallar: %channels%"
+
 # Envanter Görüntüleme GUI
 gui-usage: "&cKullanım: /%main_command% gui <oyuncu>"
 gui-title: "&8Envanter: %player%"

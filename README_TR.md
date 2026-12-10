@@ -60,6 +60,7 @@ Her şey **yapılandırılabilir**, **çift dilli (TR/EN)** ve **Discord, Placeh
 - **Gerçek VPN / proxy tespiti** — [ip‑api.com](https://ip-api.com/) veya [proxycheck.io](https://proxycheck.io/), seçim senin (gizlilik notu aşağıda)
 - **Ülke engelleme** — ülke koduna göre izin listesi veya engelleme
 - **İzleme işaretleri** (`/control flag`) — şüpheli oyuncuyu işaretle; tekrar girince yetkililer uyarılır
+- **İstemci tespiti** — istemci markasını (vanilla, Fabric, Forge, Lunar…) ve mod kanallarını `/control gui`, kanıt ve dökümlerde gör; listelediğin marka/kanallar için isteğe bağlı uyarı
 - **Grim & Vulcan entegrasyonu** — bir oyuncu çok sayıda anti-cheat uyarısı aldığında yetkililere tıklanabilir **[Kontrole Al]** uyarısı gider
 - **Şüpheli aktivite** — hızlı hareket / komut / sohbet / savaş tespiti
 - **Kademeli oto‑ban** — tekrar eden ihlallerde ban süresi giderek artar
@@ -165,6 +166,7 @@ Ana komut: `/control` — alias'lar `/anti`, `/antiescape`, `/ae` (ve Türkçe `
 | `%antiescape_violations%` | Güvenlik ihlali sayısı |
 | `%antiescape_suspicious%` | Şüpheli aktivite sayısı |
 | `%antiescape_escape_attempts%` | Kontrol sırasındaki kaçış denemeleri |
+| `%antiescape_client%` | Oyuncunun bildirdiği istemci markası (ör. `vanilla`, `fabric`) |
 
 ---
 
@@ -273,6 +275,23 @@ Ekstra kurulum gerekmez: kurulu olmayan anti-cheat'ler atlanır, hangilerine ba�
 
 ---
 
+## 🖥️ İstemci Tespiti
+
+AntiEscape, oyuncunun girişte bildirdiği **istemci markasını** (`vanilla`, `fabric`, `forge`, `lunarclient:…`) ve modlarının kaydettiği **eklenti kanallarını** okur. Yetkililer bunu `/control gui`'de (sağ alt köşedeki isim etiketi), `/control evidence` dosyalarında ve kontrol dökümlerinin başında görür.
+
+> ⚠️ Bu bilgiyi istemcinin kendisi bildirir; hile istemcileri genelde kendini vanilla ya da Fabric gibi gösterir. Sorguda ipucu olarak kullan, kanıt olarak değil.
+
+Uyarı almak için `config.yml` → `client-detection` altına aranacak metinleri ekle. Eşleşme büyük/küçük harfe duyarsızdır ve marka ya da kanal adının metni **içerip içermediğine** bakar:
+
+```yaml
+client-detection:
+    suspicious-brands: ["somecheat"]
+    suspicious-channels: ["somecheat:"]
+    auto-flag: false
+```
+
+Listeler varsayılan olarak boştur. Masum oyuncular işaretlenmesin diye, sunucunda gerçekten gördüğün marka ve kanallarla doldur (şüphelide `/control gui` ile bakabilirsin).
+
 ## 🧑‍💻 Geliştirici API'si
 
 Diğer eklentiler AntiEscape'in durumunu okuyabilir ve event'lerine tepki verebilir. `plugin.yml` dosyanda AntiEscape'i `depend` veya `softdepend` listesine ekle, sonra:
@@ -298,7 +317,7 @@ public void onControlEnd(ControlEndEvent event) {
 | `ControlEndEvent` | Bir kontrol bittiğinde — `getReason()`: `RELEASED`, `BANNED`, `TIME_LIMIT` veya `ESCAPED` | ❌ |
 | `PlayerFlaggedEvent` | Bir oyuncu flag'lenmek üzereyken (neden değiştirilebilir) | ✅ |
 
-`AntiEscapeAPI` ayrıca `getController`, `getPlayersUnderControl`, `isFrozen`, `isFlagged`, `getFlagReason` ve `isWhitelisted` metotlarını sunar. Hepsi `org.xorcun.antiescape.api` paketinde; ana thread'den çağır.
+`AntiEscapeAPI` ayrıca `getController`, `getPlayersUnderControl`, `isFrozen`, `isFlagged`, `getFlagReason`, `isWhitelisted` ve `getClientBrand` metotlarını sunar. Hepsi `org.xorcun.antiescape.api` paketinde; ana thread'den çağır.
 
 2.0.0'dan itibaren [JitPack](https://jitpack.io/#xOrcun/AntiEscape) üzerinden Maven bağımlılığı olarak ekleyebilirsin:
 

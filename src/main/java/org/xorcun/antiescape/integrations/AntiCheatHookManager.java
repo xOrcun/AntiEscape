@@ -1,11 +1,5 @@
 package org.xorcun.antiescape.integrations;
 
-import net.md_5.bungee.api.chat.BaseComponent;
-import net.md_5.bungee.api.chat.ClickEvent;
-import net.md_5.bungee.api.chat.ComponentBuilder;
-import net.md_5.bungee.api.chat.HoverEvent;
-import net.md_5.bungee.api.chat.TextComponent;
-import net.md_5.bungee.api.chat.hover.content.Text;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
@@ -17,6 +11,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
 import org.xorcun.antiescape.AntiEscape;
+import org.xorcun.antiescape.util.StaffAlerts;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -135,20 +130,7 @@ public class AntiCheatHookManager implements Listener {
                 .replace("%count%", String.valueOf(alert.count))
                 .replace("%seconds%", seconds)
                 .replace("%checks%", summary);
-        BaseComponent[] message = new ComponentBuilder("")
-                .append(TextComponent.fromLegacyText(line))
-                .append("\n", ComponentBuilder.FormatRetention.NONE)
-                .append(button("anticheat-alert-take", "anticheat-alert-take-hover",
-                        "/control take " + target.getName(), target.getName()), ComponentBuilder.FormatRetention.NONE)
-                .append("  ", ComponentBuilder.FormatRetention.NONE)
-                .append(button("anticheat-alert-teleport", "anticheat-alert-teleport-hover",
-                        "/tp " + target.getName(), target.getName()), ComponentBuilder.FormatRetention.NONE)
-                .create();
-
-        for (Player staff : Bukkit.getOnlinePlayers()) {
-            if (staff.hasPermission(alertPermission)) staff.spigot().sendMessage(message);
-        }
-        Bukkit.getConsoleSender().sendMessage(line);
+        StaffAlerts.send(plugin, line, target.getName(), alertPermission);
 
         if (autoFlag && !plugin.getAdvancedSecurityManager().isFlagged(target.getName())) {
             String reason = plugin.getMessageFileManager().getLangMessageNoPrefix("anticheat-auto-flag-reason")
@@ -156,15 +138,6 @@ public class AntiCheatHookManager implements Listener {
                     .replace("%checks%", summary);
             plugin.getAdvancedSecurityManager().addFlag(target.getName(), reason, "AntiEscape");
         }
-    }
-
-    private TextComponent button(String labelKey, String hoverKey, String command, String playerName) {
-        String label = plugin.getMessageFileManager().getLangMessageNoPrefix(labelKey).replace("%player%", playerName);
-        String hover = plugin.getMessageFileManager().getLangMessageNoPrefix(hoverKey).replace("%player%", playerName);
-        TextComponent button = new TextComponent(TextComponent.fromLegacyText(label));
-        button.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command));
-        button.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text(TextComponent.fromLegacyText(hover))));
-        return button;
     }
 
     @EventHandler

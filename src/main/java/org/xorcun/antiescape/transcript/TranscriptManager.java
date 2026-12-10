@@ -45,6 +45,13 @@ public class TranscriptManager implements Listener {
         transcript.add(now, msg("transcript-started")
                 .replace("%target%", event.getTarget().getName())
                 .replace("%staff%", event.getStaff().getName()));
+        if (plugin.getClientInfoManager() != null && plugin.getConfig().getBoolean("client-detection.enabled", true)) {
+            String brand = plugin.getClientInfoManager().getBrand(event.getTarget());
+            java.util.List<String> channels = plugin.getClientInfoManager().getChannels(event.getTarget());
+            transcript.add(now, msg("transcript-client")
+                    .replace("%brand%", brand != null ? brand : msg("client-unknown"))
+                    .replace("%channels%", channels.isEmpty() ? "-" : String.join(", ", channels)));
+        }
         active.put(event.getTarget().getUniqueId(), transcript);
     }
 

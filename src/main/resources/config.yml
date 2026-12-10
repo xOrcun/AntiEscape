@@ -242,6 +242,17 @@ anticheat-hooks:
     alert-permission: "antiescape.general" # Who receives the alerts
     ignored-checks: [] # Check names to ignore, e.g. ["BadPacketsN", "Timer"] (case-insensitive)
 
+# Client Detection
+# Reads the client brand (vanilla, fabric, forge, lunarclient...) and the plugin channels its mods
+# register. Shown in /control gui, /control evidence, transcripts and %antiescape_client%.
+# NOTE: clients report this themselves and cheat clients can lie, so treat it as a hint, not proof.
+client-detection:
+    enabled: true # Read client brands and channels (true/false)
+    alert-on-join: true # Alert staff when a player matches one of the lists below (true/false)
+    suspicious-brands: [] # Text to look for in the brand, e.g. ["wurst", "meteor"] (case-insensitive)
+    suspicious-channels: [] # Text to look for in channel names, e.g. ["wurst:"] (case-insensitive)
+    auto-flag: false # Also put matching players on the watch list (/control flag)
+
 # Permission Settings
 permissions:
     general: antiescape.general

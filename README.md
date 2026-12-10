@@ -60,6 +60,7 @@ Everything is **configurable**, **multi‑language (EN/TR)**, and integrates wit
 - **Real VPN / proxy detection** — via [ip‑api.com](https://ip-api.com/) or [proxycheck.io](https://proxycheck.io/), your choice ([privacy](#-ip-lookups--privacy))
 - **Country blocking** — allow‑list or block by country code
 - **Watch flags** (`/control flag`) — mark a suspicious player; staff are alerted when they rejoin
+- **Client detection** — see the client brand (vanilla, Fabric, Forge, Lunar…) and mod channels in `/control gui`, evidence and transcripts; optional alerts for brands/channels you list
 - **Grim & Vulcan integration** — when a player racks up anti-cheat flags, staff get a clickable **[Take into control]** alert
 - **Suspicious activity** — rapid movement / command / chat / combat detection
 - **Auto‑ban with escalation** — repeat offenders get progressively longer bans
@@ -165,6 +166,7 @@ Main command: `/control` — aliases `/anti`, `/antiescape`, `/ae` (and `/kontro
 | `%antiescape_violations%` | Security violation count |
 | `%antiescape_suspicious%` | Suspicious activity count |
 | `%antiescape_escape_attempts%` | Escape attempts during control |
+| `%antiescape_client%` | Client brand the player reported (e.g. `vanilla`, `fabric`) |
 
 ---
 
@@ -273,6 +275,23 @@ No extra setup: anti-cheats that aren't installed are skipped, and the console s
 
 ---
 
+## 🖥️ Client Detection
+
+AntiEscape reads the **client brand** a player reports when joining (`vanilla`, `fabric`, `forge`, `lunarclient:…`) and the **plugin channels** their mods register. Staff see this in `/control gui` (the name tag in the bottom-right corner), in `/control evidence` files and at the top of control transcripts.
+
+> ⚠️ The client reports this itself, and cheat clients usually pretend to be vanilla or Fabric. Use it as a hint during an interrogation, not as proof.
+
+To get alerts, add text to look for under `client-detection` in `config.yml`. Matching is case-insensitive and checks whether the brand or channel name **contains** your text:
+
+```yaml
+client-detection:
+    suspicious-brands: ["somecheat"]
+    suspicious-channels: ["somecheat:"]
+    auto-flag: false
+```
+
+The lists are empty by default. Fill them with brands and channels you've actually seen on your server (check `/control gui` on a suspect) so innocent players aren't flagged.
+
 ## 🧑‍💻 Developer API
 
 Other plugins can read AntiEscape's state and react to its events. Add AntiEscape to `depend` or `softdepend` in your `plugin.yml`, then:
@@ -298,7 +317,7 @@ public void onControlEnd(ControlEndEvent event) {
 | `ControlEndEvent` | A control ended — `getReason()`: `RELEASED`, `BANNED`, `TIME_LIMIT` or `ESCAPED` | ❌ |
 | `PlayerFlaggedEvent` | A player is about to be flagged (the reason can be changed) | ✅ |
 
-`AntiEscapeAPI` also has `getController`, `getPlayersUnderControl`, `isFrozen`, `isFlagged`, `getFlagReason` and `isWhitelisted`. Everything lives in the `org.xorcun.antiescape.api` package; call it from the main thread.
+`AntiEscapeAPI` also has `getController`, `getPlayersUnderControl`, `isFrozen`, `isFlagged`, `getFlagReason`, `isWhitelisted` and `getClientBrand`. Everything lives in the `org.xorcun.antiescape.api` package; call it from the main thread.
 
 From 2.0.0 you can add it as a Maven dependency via [JitPack](https://jitpack.io/#xOrcun/AntiEscape):
 

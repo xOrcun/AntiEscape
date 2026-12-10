@@ -75,6 +75,15 @@ public final class AntiEscapeAPI {
         return plugin().getAdvancedSecurityManager().addFlag(playerName, reason, flaggedBy);
     }
 
+    /**
+     * The client brand the player reported (e.g. "vanilla", "fabric"), or null if unknown or
+     * client detection is off. Reported by the client itself, so it can be faked.
+     */
+    public static String getClientBrand(org.bukkit.entity.Player player) {
+        AntiEscape plugin = plugin();
+        return plugin.getClientInfoManager() == null ? null : plugin.getClientInfoManager().getBrand(player);
+    }
+
     private static AntiEscape plugin() {
         AntiEscape plugin = JavaPlugin.getPlugin(AntiEscape.class);
         if (!plugin.isEnabled()) {

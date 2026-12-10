@@ -59,6 +59,12 @@ public class AntiEscapePlaceholders extends PlaceholderExpansion {
                 return name == null ? "0" : String.valueOf(plugin.getAdvancedSecurityManager().getViolationCount(name));
             case "suspicious":
                 return name == null ? "0" : String.valueOf(plugin.getAdvancedSecurityManager().getSuspiciousActivityCount(name));
+            case "client": {
+                org.bukkit.entity.Player online = player.getPlayer();
+                String brand = (online == null || plugin.getClientInfoManager() == null)
+                        ? null : plugin.getClientInfoManager().getBrand(online);
+                return brand != null ? brand : plugin.getMessageFileManager().getLangMessageNoPrefix("client-unknown");
+            }
             case "escape_attempts":
                 return String.valueOf(plugin.getAdvancedControlManager().getEscapeAttempts(player.getUniqueId()));
             default:

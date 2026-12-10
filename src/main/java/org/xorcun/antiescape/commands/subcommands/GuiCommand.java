@@ -1,13 +1,16 @@
 package org.xorcun.antiescape.commands.subcommands;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.xorcun.antiescape.AntiEscape;
 import org.xorcun.antiescape.ControlGuiHolder;
 import org.xorcun.antiescape.commands.SubCommand;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -74,9 +77,44 @@ public class GuiCommand extends SubCommand {
         // Slot 49: off-hand
         gui.setItem(49, target.getInventory().getItemInOffHand());
 
+        // Slot 53: client brand and plugin channels
+        if (plugin.getClientInfoManager() != null && plugin.getConfig().getBoolean("client-detection.enabled", true)) {
+            gui.setItem(53, clientInfoItem(target));
+        }
+
         player.openInventory(gui);
         player.sendMessage(plugin.getMessageFileManager().getLangMessage("gui-opened")
                 .replace("%player%", target.getName()));
+    }
+
+    private ItemStack clientInfoItem(Player target) {
+        String brand = plugin.getClientInfoManager().getBrand(target);
+        if (brand == null) brand = msg("client-unknown");
+        List<String> channels = plugin.getClientInfoManager().getChannels(target);
+
+        List<String> lore = new ArrayList<>();
+        lore.add(msg("gui-client-brand").replace("%brand%", brand));
+        lore.add(msg("gui-client-channels").replace("%count%", String.valueOf(channels.size())));
+        int shown = Math.min(channels.size(), 12);
+        for (int i = 0; i < shown; i++) lore.add("§7- §f" + channels.get(i));
+        if (channels.size() > shown) {
+            lore.add(msg("gui-client-more").replace("%count%", String.valueOf(channels.size() - shown)));
+        }
+        lore.add("");
+        lore.add(msg("gui-client-note"));
+
+        ItemStack item = new ItemStack(Material.NAME_TAG);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(msg("gui-client-item"));
+            meta.setLore(lore);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    private String msg(String key) {
+        return plugin.getMessageFileManager().getLangMessageNoPrefix(key);
     }
 
     @Override
