@@ -8,6 +8,8 @@
 #   MODRINTH_TOKEN, HANGAR_API_KEY
 # and optionally these repository variables (defaults: antiescape / AntiEscape):
 #   MODRINTH_PROJECT, HANGAR_PROJECT
+# A store without its secret is skipped. Add it later and re-run this workflow from the Actions tab:
+# the GitHub release and versions already on a store are left as they are.
 # SpigotMC has no upload API: post the update there by hand.
 name: Release
 
@@ -62,6 +64,11 @@ jobs:
             NOTES=(--notes-file notes.md)
           else
             NOTES=(--generate-notes)
+          fi
+          # Re-running the workflow (e.g. after adding a store token) keeps the existing release.
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists, skipped."
+            exit 0
           fi
           gh release create "$GITHUB_REF_NAME" target/AntiEscape-*.jar \
             --title "AntiEscape $GITHUB_REF_NAME" \
