@@ -26,6 +26,7 @@ Everything is **configurable**, **multi‑language (EN/TR)**, and integrates wit
 
 ---
 
+<!-- Preview is hidden until real screenshots are in assets/ (file names: assets/README.md).
 ## 📸 Preview
 
 > _The images below are placeholders. Drop your own screenshots into the `assets/` folder (keeping these names), or replace the links._
@@ -35,8 +36,7 @@ Everything is **configurable**, **multi‑language (EN/TR)**, and integrates wit
 | ![Taking a suspect into control](assets/preview-control.png)<br>**Taking a suspect into control** | ![Private control chat](assets/preview-chat.png)<br>**Private interrogation chat** |
 | ![Read-only inventory viewer](assets/preview-gui.png)<br>**Read‑only inventory viewer** | ![Boss-bar countdown](assets/preview-bossbar.png)<br>**Boss‑bar countdown & auto‑release** |
 | ![Discord webhook embeds](assets/preview-discord.png)<br>**Discord webhook embeds** | ![Alt & IP detection](assets/preview-alts.png)<br>**Alt & IP detection** |
-
----
+-->
 
 ## ✨ Features
 

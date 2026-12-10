@@ -26,6 +26,7 @@ Her şey **yapılandırılabilir**, **çift dilli (TR/EN)** ve **Discord, Placeh
 
 ---
 
+<!-- Preview is hidden until real screenshots are in assets/ (file names: assets/README.md).
 ## 📸 Önizleme
 
 > _Aşağıdaki görseller yer tutucudur. Kendi ekran görüntülerini `assets/` klasörüne (bu isimlerle) koy ya da linkleri değiştir._
@@ -35,8 +36,7 @@ Her şey **yapılandırılabilir**, **çift dilli (TR/EN)** ve **Discord, Placeh
 | ![Şüpheliyi kontrole alma](assets/preview-control.png)<br>**Şüpheliyi kontrole alma** | ![Özel kontrol sohbeti](assets/preview-chat.png)<br>**Özel sorgu sohbeti** |
 | ![Salt-okunur envanter](assets/preview-gui.png)<br>**Salt‑okunur envanter görüntüleyici** | ![Boss-bar geri sayımı](assets/preview-bossbar.png)<br>**Boss‑bar geri sayımı & otomatik bırakma** |
 | ![Discord webhook embed](assets/preview-discord.png)<br>**Discord webhook embed'leri** | ![Alt & IP tespiti](assets/preview-alts.png)<br>**Alt & IP tespiti** |
-
----
+-->
 
 ## ✨ Özellikler
 
