@@ -60,6 +60,7 @@ Everything is **configurable**, **multi‑language (EN/TR)**, and integrates wit
 - **Real VPN / proxy detection** — via [ip‑api.com](https://ip-api.com/) or [proxycheck.io](https://proxycheck.io/), your choice ([privacy](#-ip-lookups--privacy))
 - **Country blocking** — allow‑list or block by country code
 - **Watch flags** (`/control flag`) — mark a suspicious player; staff are alerted when they rejoin
+- **Staff menu** — plain `/control` opens one GUI for active controls, reports, flagged, suspicious and all players, with one-click take / teleport / inventory / evidence
 - **Player reports** — `/report <player> <reason>` for everyone; staff get a clickable alert and a GUI queue (`/control reports`), also posted to Discord
 - **Client detection** — see the client brand (vanilla, Fabric, Forge, Lunar…) and mod channels in `/control gui`, evidence and transcripts; optional alerts for brands/channels you list
 - **Grim & Vulcan integration** — when a player racks up anti-cheat flags, staff get a clickable **[Take into control]** alert
@@ -112,6 +113,7 @@ Main command: `/control` — aliases `/anti`, `/antiescape`, `/ae` (and `/kontro
 ### Control & Interrogation
 | Command | Description |
 |---|---|
+| `/control` · `/control menu` | Staff main menu (GUI). Set `staff-menu.open-on-empty-command: false` to show help instead |
 | `/control take <player>` | Put a player under full control |
 | `/control end <player> [ban]` | Release, or ban the player |
 | `/control freeze <player>` | Lightweight freeze (no teleport) |

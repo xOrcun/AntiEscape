@@ -26,6 +26,7 @@ import org.xorcun.antiescape.integrations.BanIntegration;
 import org.xorcun.antiescape.transcript.TranscriptManager;
 import org.xorcun.antiescape.client.ClientInfoManager;
 import org.xorcun.antiescape.report.ReportManager;
+import org.xorcun.antiescape.menu.StaffMenu;
 import org.xorcun.antiescape.util.ConfigMigrator;
 import org.bukkit.command.SimpleCommandMap;
 import org.bukkit.command.PluginCommand;
@@ -58,6 +59,7 @@ public class AntiEscape extends JavaPlugin {
     private TranscriptManager transcriptManager;
     private ClientInfoManager clientInfoManager;
     private ReportManager reportManager;
+    private StaffMenu staffMenu;
 
     // --- GETTERS & SETTERS FOR MODULAR COMMANDS --- //
     public Location getControlArea() { return controlArea; }
@@ -84,6 +86,8 @@ public class AntiEscape extends JavaPlugin {
     public TranscriptManager getTranscriptManager() { return transcriptManager; }
     public ClientInfoManager getClientInfoManager() { return clientInfoManager; }
     public ReportManager getReportManager() { return reportManager; }
+    public StaffMenu getStaffMenu() { return staffMenu; }
+    public AntiCheatHookManager getAntiCheatHookManager() { return antiCheatHookManager; }
     // ---------------------------------------------- //
 
     public void reloadPluginSettings() {
@@ -186,6 +190,10 @@ public class AntiEscape extends JavaPlugin {
         // Control transcripts (chat + events of each session, saved when it ends)
         transcriptManager = new TranscriptManager(this);
         getServer().getPluginManager().registerEvents(transcriptManager, this);
+
+        // Staff main menu (/control menu)
+        staffMenu = new StaffMenu(this);
+        getServer().getPluginManager().registerEvents(staffMenu, this);
 
         // Player reports (/report and the /control reports queue)
         reportManager = new ReportManager(this);

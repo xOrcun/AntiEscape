@@ -43,6 +43,13 @@ public class BanIntegration {
         checkers.clear();
     }
 
+    /** Names of the hooked ban plugins, e.g. ["LiteBans"]. */
+    public List<String> getHookedNames() {
+        List<String> names = new java.util.ArrayList<>();
+        for (Checker checker : checkers) names.add(checker.name());
+        return names;
+    }
+
     public boolean hasCheckers() {
         return !checkers.isEmpty();
     }

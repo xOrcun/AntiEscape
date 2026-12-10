@@ -42,12 +42,18 @@ public class AntiEscapePlaceholders extends PlaceholderExpansion {
         return true;
     }
 
+    private String yesNo(String key, String booleanKey) {
+        String found = plugin.getMessageFileManager().hasLangMessage(key) ? key : booleanKey;
+        return plugin.getMessageFileManager().getLangMessageNoPrefix(found);
+    }
+
     @Override
     public String onRequest(OfflinePlayer player, String params) {
         if (player == null) return "";
 
-        String yes = plugin.getMessageFileManager().getLangMessageNoPrefix("no-prefix.yes");
-        String no = plugin.getMessageFileManager().getLangMessageNoPrefix("no-prefix.no");
+        // YAML 1.1 reads the unquoted keys `yes:` / `no:` as true / false, so look those up too
+        String yes = yesNo("no-prefix.yes", "no-prefix.true");
+        String no = yesNo("no-prefix.no", "no-prefix.false");
         String name = player.getName();
 
         switch (params.toLowerCase()) {

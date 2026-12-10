@@ -34,6 +34,7 @@ control-finished-clean: "&b%player% &fisimli oyuncu hile kontrolünden temiz ç�
 control-finished-ban: "&b%player% &fisimli oyuncu hileden yasaklandı!"
 control-message: "&b%player% &ftarafından hile kontrolüne alındın! Oyundan çıkarsan yasaklanacaksın, lütfen yetkilinin dediklerini uygulayın."
 control-player-started: "&e%player% &fzaten kontrolde."
+control-player-started-controller: "&e%player% &aoyuncusunu kontrole aldın."
 control-player-error: "&c%player% &foyuncusu kontrolde değil."
 cannot-control-yourself: "&cKendini kontrole alamazsın."
 control-cooldown-error: "&cTekrar kullanmak için %seconds% saniye beklemelisin!"
@@ -207,6 +208,41 @@ reports-gui-prev: "&eÖnceki sayfa"
 reports-gui-next: "&eSonraki sayfa"
 reports-empty: "&aAçık rapor yok"
 
+# Yetkili menüsü
+menu-title: "&8AntiEscape"
+menu-controls: "&6Aktif kontroller"
+menu-controls-lore: "&7Kontroldeki veya dondurulmuş oyuncular: &f%count%"
+menu-reports: "&6Raporlar"
+menu-reports-lore: "&7Açık rapor: &f%count%"
+menu-flagged: "&6Flag'li oyuncular"
+menu-flagged-lore: "&7Çevrimiçi flag'li oyuncu: &f%count%"
+menu-suspicious: "&6Şüpheli oyuncular"
+menu-suspicious-lore: "&7Şüpheli aktivitesi olan çevrimiçi: &f%count%"
+menu-players: "&6Tüm oyuncular"
+menu-players-lore: "&7Çevrimiçi: &f%count%"
+menu-click-open: "&eAçmak için tıkla"
+menu-info: "&bBilgi"
+menu-info-version: "&7Sürüm: &f%value%"
+menu-info-language: "&7Dil: &f%value%"
+menu-info-storage: "&7Depolama: &f%value%"
+menu-info-anticheat: "&7Anti-cheat bağlantıları: &f%value%"
+menu-info-bans: "&7Ban eklentileri: &f%value%"
+menu-info-discord: "&7Discord: &f%value%"
+menu-info-none: "yok"
+menu-info-on: "açık"
+menu-info-off: "kapalı"
+menu-empty: "&aŞu an kimse yok"
+menu-back: "&cGeri"
+menu-status-controlled: "&6Kontrolde &7— yetkili: &f%staff% &7(%duration%)"
+menu-status-frozen: "&bDondurulmuş"
+menu-status-flagged: "&cFlag: &f%reason% &7(%staff%)"
+menu-status-suspicious: "&7Şüpheli aktivite: &f%suspicious% &7| İhlal: &f%violations%"
+menu-action-take: "&eSol tık &7- kontrole al"
+menu-action-join-chat: "&eSol tık &7- kontrol sohbetine katıl"
+menu-action-teleport: "&eSağ tık &7- ışınlan"
+menu-action-inventory: "&eShift + sol &7- envanteri gör"
+menu-action-evidence: "&eShift + sağ &7- kanıt kaydet"
+
 # Envanter Görüntüleme GUI
 gui-usage: "&cKullanım: /%main_command% gui <oyuncu>"
 gui-title: "&8Envanter: %player%"
@@ -349,6 +385,7 @@ commands-help:
   - "&e/%main_command% evidence <oyuncu> &7- Oyuncunun durumunun anlık kaydını al"
   - "&e/%main_command% transfer <yetkili> &7- Kontrol oturumunu başka yetkiliye devret"
   - "&e/%main_command% raporlar &7- Oyuncu raporları kuyruğunu aç"
+  - "&e/%main_command% menu &7- Yetkili ana menüsünü aç"
 
 whitelist-help:
   - "&8&m----------&r &8[ &eWhitelist Komutları &8] &8&m----------&r"
@@ -420,6 +457,7 @@ command-aliases:
   violations: ["ihlal", "ihlaller", "violations"]
   whitelist: ["beyazliste", "guvenli", "wl", "whitelist"]
   reports: ["raporlar", "rapor", "reports"]
+  menu: ["menu", "menü", "panel"]
 
 # Main Command Aliases
 main-command-aliases: ["kontrol"]

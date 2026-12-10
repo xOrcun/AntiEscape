@@ -159,18 +159,19 @@ public final class ConfigMigrator {
 
             int indent = m.group(1).length();
             String key = m.group(2).trim();
+            String pathKey = resolveKey(key);
             while (!indents.isEmpty() && indents.get(indents.size() - 1) >= indent) {
                 indents.remove(indents.size() - 1);
                 keys.remove(keys.size() - 1);
             }
-            String path = keys.isEmpty() ? key : String.join(".", keys) + "." + key;
+            String path = keys.isEmpty() ? pathKey : String.join(".", keys) + "." + pathKey;
 
             int end = blockEnd(lines, i, indent);
 
             if (defaults.isConfigurationSection(path)) {
                 out.append(line).append('\n');
                 indents.add(indent);
-                keys.add(key);
+                keys.add(pathKey);
                 i++;
                 continue;
             }
@@ -228,6 +229,16 @@ public final class ConfigMigrator {
 
     // Writes one key/value in the same style as the bundled files ("double quotes", lists indented
     // one level). Anything else (e.g. lists of maps) goes through Bukkit's YAML writer.
+    /**
+     * The path segment Bukkit gives a key: SnakeYAML (YAML 1.1) reads unquoted yes/no/on/off/true/false
+     * as booleans, so {@code yes:} ends up at "true" and {@code no:} at "false".
+     */
+    static String resolveKey(String key) {
+        if (key.matches("yes|Yes|YES|true|True|TRUE|on|On|ON")) return "true";
+        if (key.matches("no|No|NO|false|False|FALSE|off|Off|OFF")) return "false";
+        return key;
+    }
+
     private static String dump(String key, Object value, int indent, String comment) {
         String pad = repeat(' ', indent);
         String tail = comment != null ? comment : "";

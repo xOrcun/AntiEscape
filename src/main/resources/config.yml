@@ -253,6 +253,10 @@ client-detection:
     suspicious-channels: [] # Text to look for in channel names, e.g. ["wurst:"] (case-insensitive)
     auto-flag: false # Also put matching players on the watch list (/control flag)
 
+# Staff Menu (/control menu)
+staff-menu:
+    open-on-empty-command: true # Plain /control opens the menu; false = show the help list instead
+
 # Player Reports
 # Players use /report <player> <reason> (alias /aereport); staff get a clickable alert and
 # see every open report in /control reports. Reports are stored in data/reports.yml.

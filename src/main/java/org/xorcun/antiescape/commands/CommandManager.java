@@ -33,6 +33,7 @@ public class CommandManager implements CommandExecutor, TabCompleter {
         subcommands.add(new IpCommand(plugin));
         subcommands.add(new LogsCommand(plugin));
         subcommands.add(new NotesCommand(plugin));
+        subcommands.add(new MenuCommand(plugin));
         subcommands.add(new ReloadCommand(plugin));
         subcommands.add(new ReportsCommand(plugin));
         subcommands.add(new SetCommand(plugin));
@@ -60,6 +61,12 @@ public class CommandManager implements CommandExecutor, TabCompleter {
         
         if (!player.hasPermission(plugin.getConfig().getString("permissions.general", "antiescape.admin"))) {
             player.sendMessage(plugin.getMessageFileManager().getLangMessage("no-permission"));
+            return true;
+        }
+
+        // Plain /control opens the staff menu (unless turned off)
+        if (args.length == 0 && plugin.getConfig().getBoolean("staff-menu.open-on-empty-command", true)) {
+            plugin.getStaffMenu().openMain(player);
             return true;
         }
 

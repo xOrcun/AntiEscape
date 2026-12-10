@@ -106,6 +106,11 @@ public class MessageFileManager {
     }
 
     // Prefix olmadan mesaj alma metodu
+    /** True if the language file has this key. */
+    public boolean hasLangMessage(String key) {
+        return langConfig.isString(key);
+    }
+
     public String getLangMessageNoPrefix(String key) {
         String message = langConfig.getString(key);
         if (message == null) message = "Message not found: " + key + " (Language: " + currentLanguage + ")";

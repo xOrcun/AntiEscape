@@ -58,6 +58,13 @@ public class AntiCheatHookManager implements Listener {
     }
 
     /** Unhooks everything (plugin disable or reload). */
+    /** Names of the hooked anti-cheats, e.g. ["Grim"]. */
+    public List<String> getHookedNames() {
+        List<String> names = new ArrayList<>();
+        for (AntiCheatProvider provider : hooked) names.add(provider.displayName);
+        return names;
+    }
+
     public void stop() {
         HandlerList.unregisterAll(this);
         for (AntiCheatProvider provider : hooked) provider.clearCache();

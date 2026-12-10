@@ -60,6 +60,7 @@ Her şey **yapılandırılabilir**, **çift dilli (TR/EN)** ve **Discord, Placeh
 - **Gerçek VPN / proxy tespiti** — [ip‑api.com](https://ip-api.com/) veya [proxycheck.io](https://proxycheck.io/), seçim senin (gizlilik notu aşağıda)
 - **Ülke engelleme** — ülke koduna göre izin listesi veya engelleme
 - **İzleme işaretleri** (`/control flag`) — şüpheli oyuncuyu işaretle; tekrar girince yetkililer uyarılır
+- **Yetkili menüsü** — tek başına `/control` aktif kontroller, raporlar, flag'liler, şüpheliler ve tüm oyuncular için tek bir GUI açar; tek tıkla kontrole al / ışınlan / envanter / kanıt
 - **Oyuncu raporları** — herkes için `/report <oyuncu> <sebep>`; yetkililere tıklanabilir uyarı ve GUI kuyruğu (`/control reports`), Discord'a da gider
 - **İstemci tespiti** — istemci markasını (vanilla, Fabric, Forge, Lunar…) ve mod kanallarını `/control gui`, kanıt ve dökümlerde gör; listelediğin marka/kanallar için isteğe bağlı uyarı
 - **Grim & Vulcan entegrasyonu** — bir oyuncu çok sayıda anti-cheat uyarısı aldığında yetkililere tıklanabilir **[Kontrole Al]** uyarısı gider
@@ -112,6 +113,7 @@ Ana komut: `/control` — alias'lar `/anti`, `/antiescape`, `/ae` (ve Türkçe `
 ### Kontrol & Sorgu
 | Komut | Açıklama |
 |---|---|
+| `/control` · `/control menu` | Yetkili ana menüsü (GUI). Yerine yardımı göstermek için `staff-menu.open-on-empty-command: false` |
 | `/control take <oyuncu>` | Oyuncuyu tam kontrole al |
 | `/control end <oyuncu> [ban]` | Serbest bırak veya yasakla |
 | `/control freeze <oyuncu>` | Hafif dondurma (ışınlama yok) |

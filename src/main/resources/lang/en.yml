@@ -34,6 +34,7 @@ control-finished-clean: "&a%player% has been released from control!"
 control-finished-ban: "&c%player% has been banned for cheating!"
 control-message: "&cYou are now under control by %player%!"
 control-player-started: "&c%player% is already under control!"
+control-player-started-controller: "&aYou took &e%player% &ainto control."
 control-player-error: "&c%player% is not under control!"
 cannot-control-yourself: "&cYou cannot control yourself!"
 control-cooldown-error: "&cPlease wait %seconds% seconds before using this command again!"
@@ -207,6 +208,41 @@ reports-gui-prev: "&ePrevious page"
 reports-gui-next: "&eNext page"
 reports-empty: "&aNo open reports"
 
+# Staff menu
+menu-title: "&8AntiEscape"
+menu-controls: "&6Active controls"
+menu-controls-lore: "&7Players under control or frozen: &f%count%"
+menu-reports: "&6Reports"
+menu-reports-lore: "&7Open reports: &f%count%"
+menu-flagged: "&6Flagged players"
+menu-flagged-lore: "&7Flagged players online: &f%count%"
+menu-suspicious: "&6Suspicious players"
+menu-suspicious-lore: "&7Online with suspicious activity: &f%count%"
+menu-players: "&6All players"
+menu-players-lore: "&7Online: &f%count%"
+menu-click-open: "&eClick to open"
+menu-info: "&bInformation"
+menu-info-version: "&7Version: &f%value%"
+menu-info-language: "&7Language: &f%value%"
+menu-info-storage: "&7Storage: &f%value%"
+menu-info-anticheat: "&7Anti-cheat hooks: &f%value%"
+menu-info-bans: "&7Ban plugins: &f%value%"
+menu-info-discord: "&7Discord: &f%value%"
+menu-info-none: "none"
+menu-info-on: "on"
+menu-info-off: "off"
+menu-empty: "&aNobody here right now"
+menu-back: "&cBack"
+menu-status-controlled: "&6Under control &7by &f%staff% &7(%duration%)"
+menu-status-frozen: "&bFrozen"
+menu-status-flagged: "&cFlagged: &f%reason% &7(by %staff%)"
+menu-status-suspicious: "&7Suspicious activity: &f%suspicious% &7| Violations: &f%violations%"
+menu-action-take: "&eLeft click &7- take into control"
+menu-action-join-chat: "&eLeft click &7- join the control chat"
+menu-action-teleport: "&eRight click &7- teleport"
+menu-action-inventory: "&eShift + left &7- view inventory"
+menu-action-evidence: "&eShift + right &7- save evidence"
+
 # Inventory View GUI
 gui-usage: "&cUsage: /%main_command% gui <player>"
 gui-title: "&8Inventory: %player%"
@@ -349,6 +385,7 @@ commands-help:
   - "&e/%main_command% evidence <player> &7- Save a snapshot of the player's state"
   - "&e/%main_command% transfer <staff> &7- Transfer your control session to another staff"
   - "&e/%main_command% reports &7- Open the queue of player reports"
+  - "&e/%main_command% menu &7- Open the staff main menu"
 
 logs-help:
   - "&8&m----------&r &8[ &eLog Management Commands &8] &8&m----------&r"
@@ -420,6 +457,7 @@ command-aliases:
   violations: ["violations", "violation"]
   whitelist: ["whitelist", "wl", "safe"]
   reports: ["reports", "report"]
+  menu: ["menu", "panel"]
 
 # Main Command Aliases
 main-command-aliases: ["control", "anti", "ae"]
