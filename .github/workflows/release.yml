@@ -2,6 +2,13 @@
 #   git tag 2.0.0 && git push origin 2.0.0
 # The tag must equal <version> in pom.xml (a leading "v" is allowed).
 # The in-game update checker reads the latest release, so every version must be released here.
+#
+# Release notes come from the version's section in CHANGELOG.md (GitHub's generated notes if there is none).
+# The jar is also uploaded to Modrinth and Hangar when these repository secrets are set:
+#   MODRINTH_TOKEN, HANGAR_API_KEY
+# and optionally these repository variables (defaults: antiescape / AntiEscape):
+#   MODRINTH_PROJECT, HANGAR_PROJECT
+# SpigotMC has no upload API: post the update there by hand.
 name: Release
 
 on:
@@ -35,11 +42,38 @@ jobs:
       - name: Build
         run: mvn -B clean package
 
+      - name: Release notes
+        id: notes
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if python3 .github/scripts/changelog_section.py CHANGELOG.md "$VERSION" > notes.md; then
+            echo "from_changelog=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "See https://github.com/${GITHUB_REPOSITORY}/releases/tag/${GITHUB_REF_NAME}" > notes.md
+            echo "from_changelog=false" >> "$GITHUB_OUTPUT"
+          fi
+
       # Not marked as pre-release even for -Beta versions: the update checker only sees full releases.
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ "${{ steps.notes.outputs.from_changelog }}" = "true" ]; then
+            NOTES=(--notes-file notes.md)
+          else
+            NOTES=(--generate-notes)
+          fi
           gh release create "$GITHUB_REF_NAME" target/AntiEscape-*.jar \
             --title "AntiEscape $GITHUB_REF_NAME" \
-            --generate-notes
+            "${NOTES[@]}"
+
+      - name: Publish to Modrinth and Hangar
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT: ${{ vars.MODRINTH_PROJECT }}
+          HANGAR_API_KEY: ${{ secrets.HANGAR_API_KEY }}
+          HANGAR_PROJECT: ${{ vars.HANGAR_PROJECT }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          python3 .github/scripts/publish_stores.py --version "$VERSION" \
+            --jar "target/AntiEscape-$VERSION.jar" --notes notes.md

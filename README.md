@@ -374,6 +374,7 @@ Database drivers (SQLite/MySQL) are not bundled in the JAR. On Spigot/Paper 1.16
 - 💬 **Discord:** [orcunozturk.com/discord](https://orcunozturk.com/discord)
 - 🌐 **Website:** [orcunozturk.com](https://orcunozturk.com)
 - 🐛 **Bugs & features:** [GitHub Issues](https://github.com/xOrcun/AntiEscape/issues)
+- 📝 **Changelog:** [CHANGELOG.md](CHANGELOG.md)
 
 ---
 

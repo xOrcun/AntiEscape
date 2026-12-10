@@ -374,6 +374,7 @@ Veritabanı sürücüleri (SQLite/MySQL) JAR'a gömülmez. Spigot/Paper 1.16.5+ 
 - 💬 **Discord:** [orcunozturk.com/discord](https://orcunozturk.com/discord)
 - 🌐 **Web sitesi:** [orcunozturk.com](https://orcunozturk.com)
 - 🐛 **Hata & öneri:** [GitHub Issues](https://github.com/xOrcun/AntiEscape/issues)
+- 📝 **Değişiklikler:** [CHANGELOG.md](CHANGELOG.md) (İngilizce)
 
 ---
 
