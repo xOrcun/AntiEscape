@@ -1,0 +1,45 @@
+# Publishes a GitHub Release when a version tag is pushed, e.g.:
+#   git tag 2.0.0 && git push origin 2.0.0
+# The tag must equal <version> in pom.xml (a leading "v" is allowed).
+# The in-game update checker reads the latest release, so every version must be released here.
+name: Release
+
+on:
+  push:
+    tags: ["*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Check tag matches pom.xml version
+        run: |
+          VERSION=$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          TAG="${GITHUB_REF_NAME#v}"
+          if [ "$VERSION" != "$TAG" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match pom.xml version $VERSION"
+            exit 1
+          fi
+
+      - name: Build
+        run: mvn -B clean package
+
+      # Not marked as pre-release even for -Beta versions: the update checker only sees full releases.
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" target/AntiEscape-*.jar \
+            --title "AntiEscape $GITHUB_REF_NAME" \
+            --generate-notes
