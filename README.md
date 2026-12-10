@@ -242,6 +242,51 @@ If your server has a privacy policy, mention that player IPs are checked with th
 
 ---
 
+## 🧑‍💻 Developer API
+
+Other plugins can read AntiEscape's state and react to its events. Add AntiEscape to `depend` or `softdepend` in your `plugin.yml`, then:
+
+```java
+// Is this player being interrogated right now?
+if (AntiEscapeAPI.isUnderControl(player.getUniqueId())) { ... }
+
+// Put a player on the watch list from your own plugin
+AntiEscapeAPI.flagPlayer(player.getName(), "Reach 3.4 (MyAntiCheat)", "MyAntiCheat");
+
+@EventHandler
+public void onControlEnd(ControlEndEvent event) {
+    if (event.getReason() == ControlEndEvent.Reason.ESCAPED) {
+        // the player logged out during control
+    }
+}
+```
+
+| Event | When | Cancellable |
+|---|---|---|
+| `ControlStartEvent` | A staff member is about to put a player under control | ✅ |
+| `ControlEndEvent` | A control ended — `getReason()`: `RELEASED`, `BANNED`, `TIME_LIMIT` or `ESCAPED` | ❌ |
+| `PlayerFlaggedEvent` | A player is about to be flagged (the reason can be changed) | ✅ |
+
+`AntiEscapeAPI` also has `getController`, `getPlayersUnderControl`, `isFrozen`, `isFlagged`, `getFlagReason` and `isWhitelisted`. Everything lives in the `org.xorcun.antiescape.api` package; call it from the main thread.
+
+From 2.0.0 you can add it as a Maven dependency via [JitPack](https://jitpack.io/#xOrcun/AntiEscape):
+
+```xml
+<repository>
+    <id>jitpack.io</id>
+    <url>https://jitpack.io</url>
+</repository>
+
+<dependency>
+    <groupId>com.github.xOrcun</groupId>
+    <artifactId>AntiEscape</artifactId>
+    <version>2.0.0</version>
+    <scope>provided</scope>
+</dependency>
+```
+
+---
+
 ## ⚙️ Building from Source
 
 ```bash

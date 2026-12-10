@@ -3,6 +3,7 @@ package org.xorcun.antiescape.commands.subcommands;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.xorcun.antiescape.AntiEscape;
+import org.xorcun.antiescape.api.event.ControlEndEvent;
 import org.xorcun.antiescape.commands.SubCommand;
 
 import java.util.List;
@@ -57,7 +58,11 @@ public EndCommand(AntiEscape plugin) {
             return;
         }
 
-        if (args.length == 3 && isArg(args[2], "ban")) {
+        UUID staffId = plugin.getControllerMap().get(hedef.getUniqueId());
+        boolean timeLimit = plugin.getAdvancedControlManager().isTimeLimitRelease(hedef.getUniqueId());
+        boolean banned = args.length == 3 && isArg(args[2], "ban");
+
+        if (banned) {
             String banDuration = plugin.getConfig().getString("advanced-security.auto-ban.normal-ban.duration", "1d");
             String banReason = plugin.getConfig().getString("advanced-security.auto-ban.normal-ban.reason", "Control violation");
 
@@ -82,6 +87,10 @@ public EndCommand(AntiEscape plugin) {
                 onlinePlayer.sendMessage(plugin.getMessageFileManager().getLangMessage("control-finished-clean").replace("%player%", hedef.getName()));
             }
         }
+
+        ControlEndEvent.Reason reason = banned ? ControlEndEvent.Reason.BANNED
+                : timeLimit ? ControlEndEvent.Reason.TIME_LIMIT : ControlEndEvent.Reason.RELEASED;
+        Bukkit.getPluginManager().callEvent(new ControlEndEvent(hedef, staffId, reason));
     }
 
     private void cleanControlState(Player hedef, Player player, boolean banned) {

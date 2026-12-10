@@ -11,6 +11,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.*;
 import org.xorcun.antiescape.AntiEscape;
+import org.xorcun.antiescape.api.event.ControlEndEvent;
 import org.xorcun.antiescape.ControlGuiHolder;
 
 import java.util.Map;
@@ -274,6 +275,8 @@ public class ControlListener implements Listener {
             plugin.getControlChatMap().remove(playerUUID);
             plugin.getControllerMap().remove(playerUUID);
             plugin.getBannedMap().remove(playerUUID);
+
+            Bukkit.getPluginManager().callEvent(new ControlEndEvent(player, controllerUUID, ControlEndEvent.Reason.ESCAPED));
 
             String controlChatMsg = plugin.getMessageFileManager().getLangMessage("control-chat-player-quit");
             if (controlChatMsg != null) {

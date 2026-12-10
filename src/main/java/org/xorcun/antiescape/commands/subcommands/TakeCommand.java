@@ -3,6 +3,7 @@ package org.xorcun.antiescape.commands.subcommands;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.xorcun.antiescape.AntiEscape;
+import org.xorcun.antiescape.api.event.ControlStartEvent;
 import org.xorcun.antiescape.commands.SubCommand;
 
 import java.util.List;
@@ -72,6 +73,14 @@ public class TakeCommand extends SubCommand {
         if (plugin.getControlStatusMap().containsKey(hedef.getUniqueId())) {
             player.sendMessage(plugin.getMessageFileManager().getLangMessage("control-player-started")
                     .replace("%player%", hedef.getName()));
+            return;
+        }
+
+        // Let other plugins veto the control before anything happens to the player
+        ControlStartEvent startEvent = new ControlStartEvent(hedef, player);
+        Bukkit.getPluginManager().callEvent(startEvent);
+        if (startEvent.isCancelled()) {
+            plugin.debug("Control of " + hedef.getName() + " was cancelled by another plugin");
             return;
         }
 

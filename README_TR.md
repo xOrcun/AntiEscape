@@ -242,6 +242,51 @@ Sunucunun bir gizlilik politikası varsa, oyuncu IP'lerinin bu serviste kontrol 
 
 ---
 
+## 🧑‍💻 Geliştirici API'si
+
+Diğer eklentiler AntiEscape'in durumunu okuyabilir ve event'lerine tepki verebilir. `plugin.yml` dosyanda AntiEscape'i `depend` veya `softdepend` listesine ekle, sonra:
+
+```java
+// Is this player being interrogated right now?
+if (AntiEscapeAPI.isUnderControl(player.getUniqueId())) { ... }
+
+// Put a player on the watch list from your own plugin
+AntiEscapeAPI.flagPlayer(player.getName(), "Reach 3.4 (MyAntiCheat)", "MyAntiCheat");
+
+@EventHandler
+public void onControlEnd(ControlEndEvent event) {
+    if (event.getReason() == ControlEndEvent.Reason.ESCAPED) {
+        // the player logged out during control
+    }
+}
+```
+
+| Event | Ne zaman | İptal edilebilir |
+|---|---|---|
+| `ControlStartEvent` | Bir yetkili bir oyuncuyu kontrole almak üzereyken | ✅ |
+| `ControlEndEvent` | Bir kontrol bittiğinde — `getReason()`: `RELEASED`, `BANNED`, `TIME_LIMIT` veya `ESCAPED` | ❌ |
+| `PlayerFlaggedEvent` | Bir oyuncu flag'lenmek üzereyken (neden değiştirilebilir) | ✅ |
+
+`AntiEscapeAPI` ayrıca `getController`, `getPlayersUnderControl`, `isFrozen`, `isFlagged`, `getFlagReason` ve `isWhitelisted` metotlarını sunar. Hepsi `org.xorcun.antiescape.api` paketinde; ana thread'den çağır.
+
+2.0.0'dan itibaren [JitPack](https://jitpack.io/#xOrcun/AntiEscape) üzerinden Maven bağımlılığı olarak ekleyebilirsin:
+
+```xml
+<repository>
+    <id>jitpack.io</id>
+    <url>https://jitpack.io</url>
+</repository>
+
+<dependency>
+    <groupId>com.github.xOrcun</groupId>
+    <artifactId>AntiEscape</artifactId>
+    <version>2.0.0</version>
+    <scope>provided</scope>
+</dependency>
+```
+
+---
+
 ## ⚙️ Kaynaktan Derleme
 
 ```bash

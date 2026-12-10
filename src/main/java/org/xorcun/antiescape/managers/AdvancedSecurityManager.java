@@ -7,6 +7,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.xorcun.antiescape.AntiEscape;
+import org.xorcun.antiescape.api.event.PlayerFlaggedEvent;
 import org.xorcun.antiescape.util.DurationUtil;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
@@ -784,9 +785,18 @@ public class AdvancedSecurityManager {
         return flags.containsKey(playerName.toLowerCase());
     }
 
-    public void addFlag(String playerName, String reason, String adminName) {
+    /** Flags a player for watching. Returns false if another plugin cancelled it. */
+    public boolean addFlag(String playerName, String reason, String adminName) {
         String key = playerName.toLowerCase();
         if (adminName == null || adminName.isEmpty()) adminName = "Console";
+
+        PlayerFlaggedEvent event = new PlayerFlaggedEvent(playerName, reason == null ? "" : reason, adminName);
+        Bukkit.getPluginManager().callEvent(event);
+        if (event.isCancelled()) {
+            plugin.debug("Flag on " + playerName + " was cancelled by another plugin");
+            return false;
+        }
+        reason = event.getReason();
 
         flags.put(key, reason);
         flagAdmins.put(key, adminName);
@@ -798,6 +808,7 @@ public class AdvancedSecurityManager {
         saveFlagsFile();
 
         plugin.debug("Flag added: " + playerName + " - " + reason + " - by " + adminName);
+        return true;
     }
 
     public void removeFlag(String playerName) {

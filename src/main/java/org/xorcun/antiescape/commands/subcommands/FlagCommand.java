@@ -89,7 +89,9 @@ public class FlagCommand extends SubCommand {
             reason.append(plugin.getMessageFileManager().getLangMessageNoPrefix("no-prefix.no-reason"));
         }
 
-        plugin.getAdvancedSecurityManager().addFlag(targetName, reason.toString().trim(), player.getName());
+        if (!plugin.getAdvancedSecurityManager().addFlag(targetName, reason.toString().trim(), player.getName())) {
+            return; // cancelled by another plugin
+        }
         player.sendMessage(plugin.getMessageFileManager().getLangMessage("flag-added").replace("%player%", targetName));
     }
 

@@ -28,6 +28,8 @@ public class AdvancedControlManager {
     private final Map<UUID, Integer> escapeAttempts;
     private final Map<UUID, BukkitTask> warningTasks;
     private final Map<UUID, BukkitTask> autoReleaseTasks;
+    // Players being released by the time limit right now, so /control end can report TIME_LIMIT
+    private final Set<UUID> timeLimitReleases = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> controlCooldowns;
     private final Map<UUID, BossBar> bossBars;
     private final Map<UUID, BukkitTask> bossBarTasks;
@@ -705,7 +707,12 @@ public class AdvancedControlManager {
                         Player controller = Bukkit.getPlayer(session.getController());
                         if (controller != null && controller.isOnline()) {
 
-                            plugin.getServer().dispatchCommand(controller, "control end " + player.getName());
+                            timeLimitReleases.add(player.getUniqueId());
+                            try {
+                                plugin.getServer().dispatchCommand(controller, "control end " + player.getName());
+                            } finally {
+                                timeLimitReleases.remove(player.getUniqueId());
+                            }
                         }
                     }
                 }
@@ -713,6 +720,11 @@ public class AdvancedControlManager {
         }.runTaskLater(plugin, maxDuration * 20L);
         
         autoReleaseTasks.put(player.getUniqueId(), task);
+    }
+
+    /** True while the time limit is releasing this player (used for ControlEndEvent's reason). */
+    public boolean isTimeLimitRelease(UUID playerUUID) {
+        return timeLimitReleases.contains(playerUUID);
     }
 
     private void cancelTasks(UUID playerUUID) {
