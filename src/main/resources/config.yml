@@ -220,6 +220,16 @@ permissions:
 bungeecord:
     enabled: false
 
+# Anonymous Usage Statistics
+# Helps the developer see how many servers use AntiEscape and on which versions.
+# Sent: plugin version, Minecraft version, server software, online player count,
+#       OS name/architecture, CPU core count, Java version and a random server ID.
+# Never sent: player names, UUIDs, IP addresses, chat or any config values.
+# Changes take effect after a server restart.
+metrics:
+    bstats: true # bStats (https://bstats.org) — public plugin statistics
+    mstats: true # mStats — AntiEscape's own statistics service
+
 # Update Settings
 check-update: true
 

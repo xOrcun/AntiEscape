@@ -170,14 +170,23 @@ public class AntiEscape extends JavaPlugin {
             controlReturnLocation = stringToLocation(spawnLocString);
         }
 
-        int pluginId = 23459; 
-        new Metrics(this, pluginId);
-
-        mStats = new MStats(this);
+        // Anonymous usage statistics; each can be turned off under "metrics" in config.yml
+        if (getConfig().getBoolean("metrics.bstats", true)) {
+            int pluginId = 23459;
+            new Metrics(this, pluginId);
+        }
+        if (getConfig().getBoolean("metrics.mstats", true)) {
+            mStats = new MStats(this);
+        }
     }
 
     @Override
     public void onDisable() {
+        if (mStats != null) {
+            mStats.shutdown();
+            mStats = null;
+        }
+
         if (advancedControlManager != null) {
             advancedControlManager.onDisable();
         }

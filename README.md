@@ -71,7 +71,7 @@ Everything is **configurable**, **multi‑language (EN/TR)**, and integrates wit
 ### 🔗 Integrations
 - **Discord webhooks** — rich, fully customizable embeds for control, security & activity events
 - **PlaceholderAPI** — expose control/security status anywhere
-- **bStats** — anonymous usage metrics · **Update checker** built in
+- **bStats & mStats** — anonymous usage statistics, can be turned off ([details](#-usage-statistics)) · **Update checker** built in
 
 ### 🌍 Localization
 - **English & Turkish** out of the box, every message editable
@@ -193,6 +193,27 @@ When enabled, **auto‑ban**, **ban‑evasion** and **flagged‑join** alerts ar
 ## 🔗 Discord
 
 Configure `webhook.yml` with your webhook URL to receive fully customizable embeds for control start/end, escapes, security bans and player activity. Delivery is asynchronous — no lag on your main thread.
+
+---
+
+## 📊 Usage Statistics
+
+AntiEscape sends anonymous usage statistics so the developer can see how many servers use it and on which versions. It goes to two services: [bStats](https://bstats.org/) and **mStats**, AntiEscape's own statistics service.
+
+| Sent | Never sent |
+|---|---|
+| Plugin version, Minecraft version, server software | Player names or UUIDs |
+| Online player count | IP addresses |
+| OS name & architecture, CPU core count, Java version | Chat, commands or config values |
+| A random server ID (stored in `data/mstats.yml`) | |
+
+mStats sends once every 30 minutes. To turn either off, set it to `false` in `config.yml` and restart:
+
+```yaml
+metrics:
+    bstats: false
+    mstats: false
+```
 
 ---
 

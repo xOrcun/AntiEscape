@@ -71,7 +71,7 @@ Her şey **yapılandırılabilir**, **çift dilli (TR/EN)** ve **Discord, Placeh
 ### 🔗 Entegrasyonlar
 - **Discord webhook** — kontrol, güvenlik ve aktivite olayları için zengin, tam özelleştirilebilir embed'ler
 - **PlaceholderAPI** — kontrol/güvenlik durumunu her yerde göster
-- **bStats** — anonim kullanım metrikleri · yerleşik **güncelleme kontrolü**
+- **bStats & mStats** — anonim kullanım istatistikleri, kapatılabilir (detaylar aşağıda) · yerleşik **güncelleme kontrolü**
 
 ### 🌍 Yerelleştirme
 - **Türkçe & İngilizce** hazır, her mesaj düzenlenebilir
@@ -193,6 +193,27 @@ Etkinleştirildiğinde **oto‑ban**, **ban kaçırma** ve **işaretli‑giriş*
 ## 🔗 Discord
 
 `webhook.yml` dosyasına webhook URL'ini gir; kontrol başlangıç/bitiş, kaçışlar, güvenlik banları ve oyuncu aktivitesi için tam özelleştirilebilir embed'ler al. Gönderim asenkron — ana thread'de takılma olmaz.
+
+---
+
+## 📊 Kullanım İstatistikleri
+
+AntiEscape, kaç sunucunun hangi sürümlerde kullandığını görebilmek için anonim kullanım istatistikleri gönderir. Veriler iki servise gider: [bStats](https://bstats.org/) ve AntiEscape'in kendi istatistik servisi **mStats**.
+
+| Gönderilenler | Asla gönderilmeyenler |
+|---|---|
+| Plugin sürümü, Minecraft sürümü, sunucu yazılımı | Oyuncu isimleri veya UUID'leri |
+| Çevrimiçi oyuncu sayısı | IP adresleri |
+| İşletim sistemi ve mimarisi, CPU çekirdek sayısı, Java sürümü | Sohbet, komutlar veya config değerleri |
+| Rastgele bir sunucu kimliği (`data/mstats.yml` içinde saklanır) | |
+
+mStats 30 dakikada bir gönderim yapar. Herhangi birini kapatmak için `config.yml`'de `false` yap ve sunucuyu yeniden başlat:
+
+```yaml
+metrics:
+    bstats: false
+    mstats: false
+```
 
 ---
 
