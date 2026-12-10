@@ -34,6 +34,7 @@ public class CommandManager implements CommandExecutor, TabCompleter {
         subcommands.add(new LogsCommand(plugin));
         subcommands.add(new NotesCommand(plugin));
         subcommands.add(new ReloadCommand(plugin));
+        subcommands.add(new ReportsCommand(plugin));
         subcommands.add(new SetCommand(plugin));
         subcommands.add(new StatsCommand(plugin));
         subcommands.add(new SuspiciousCommand(plugin));

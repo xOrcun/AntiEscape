@@ -32,6 +32,7 @@ discord:
         damage: false # Damage events
         items: false # Item events
         security: true # Security events (bans, violations)
+        reports: true # Player reports (/report)
 
 # Discord Embed Settings
 embeds:
@@ -225,6 +226,26 @@ embeds:
             text: "AntiEscape Discord System"
             icon_url: "https://orcunozturk.com/logo.png"
         content: "🎉 **Discord webhook test successful!**"
+
+    # Player report embed settings (/report)
+    reports:
+        color: "#FFB020" # Amber
+        title: "📣 Player Reported"
+        description: "**%reporter%** reported **%player%**"
+        thumbnail: ""
+        fields:
+            - name: "Reported Player"
+              value: "%player%"
+              inline: true
+            - name: "Open Reports"
+              value: "%count%"
+              inline: true
+            - name: "Reason"
+              value: "%reason%"
+              inline: false
+        footer:
+            text: "AntiEscape Report System"
+            icon_url: "https://orcunozturk.com/logo.png"
 
     # Security events embed settings
     security:

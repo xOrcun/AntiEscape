@@ -60,6 +60,7 @@ Her şey **yapılandırılabilir**, **çift dilli (TR/EN)** ve **Discord, Placeh
 - **Gerçek VPN / proxy tespiti** — [ip‑api.com](https://ip-api.com/) veya [proxycheck.io](https://proxycheck.io/), seçim senin (gizlilik notu aşağıda)
 - **Ülke engelleme** — ülke koduna göre izin listesi veya engelleme
 - **İzleme işaretleri** (`/control flag`) — şüpheli oyuncuyu işaretle; tekrar girince yetkililer uyarılır
+- **Oyuncu raporları** — herkes için `/report <oyuncu> <sebep>`; yetkililere tıklanabilir uyarı ve GUI kuyruğu (`/control reports`), Discord'a da gider
 - **İstemci tespiti** — istemci markasını (vanilla, Fabric, Forge, Lunar…) ve mod kanallarını `/control gui`, kanıt ve dökümlerde gör; listelediğin marka/kanallar için isteğe bağlı uyarı
 - **Grim & Vulcan entegrasyonu** — bir oyuncu çok sayıda anti-cheat uyarısı aldığında yetkililere tıklanabilir **[Kontrole Al]** uyarısı gider
 - **Şüpheli aktivite** — hızlı hareket / komut / sohbet / savaş tespiti
@@ -119,6 +120,8 @@ Ana komut: `/control` — alias'lar `/anti`, `/antiescape`, `/ae` (ve Türkçe `
 | `/control evidence <oyuncu>` | Durum anlık kaydını dosyaya al |
 | `/control ask <oyuncu> [numara]` | Hazır bir sorgu sorusu gönder |
 | `/control transfer <yetkili>` | Oturumunu başka yetkiliye devret |
+| `/control reports` | Açık oyuncu raporları kuyruğu (GUI) |
+| `/report <oyuncu> <sebep>` | **Oyuncular:** birini yetkililere raporla (alias `/aereport`) |
 
 ### Kayıtlar
 | Komut | Açıklama |
@@ -154,6 +157,7 @@ Ana komut: `/control` — alias'lar `/anti`, `/antiescape`, `/ae` (ve Türkçe `
 | `antiescape.chat` | Kontrol sohbetine erişim |
 | `antiescape.update.notify` | Girişte güncelleme bildirimi |
 | `antiescape.bypass.cooldown` | Kontrol komutu bekleme süresini atla |
+| `antiescape.report` | `/report` kullanımı (varsayılan olarak herkes) |
 
 ---
 
@@ -167,6 +171,7 @@ Ana komut: `/control` — alias'lar `/anti`, `/antiescape`, `/ae` (ve Türkçe `
 | `%antiescape_suspicious%` | Şüpheli aktivite sayısı |
 | `%antiescape_escape_attempts%` | Kontrol sırasındaki kaçış denemeleri |
 | `%antiescape_client%` | Oyuncunun bildirdiği istemci markası (ör. `vanilla`, `fabric`) |
+| `%antiescape_open_reports%` | Açık oyuncu raporu sayısı |
 
 ---
 
@@ -275,6 +280,18 @@ Ekstra kurulum gerekmez: kurulu olmayan anti-cheat'ler atlanır, hangilerine ba�
 
 ---
 
+## 📣 Oyuncu Raporları
+
+Oyuncular şüphelileri `/report <oyuncu> <sebep>` ile raporlar (başka bir plugin `/report`'u kullanıyorsa `/aereport`). `reports.notify-permission` iznine sahip yetkililere tıklanabilir **[Kontrole Al] [Işınlan]** uyarısı gider; `webhook.yml`'de `discord.events.reports` açıksa rapor Discord'a da gönderilir.
+
+`/control reports` kuyruğu açar: raporlanan her oyuncu için bir kafa, en çok raporlanan en üstte; sebepler ve raporlayanlar açıklamada görünür.
+
+- **Sol tık:** kontrole al
+- **Sağ tık:** ışınlan
+- **Shift + tık:** raporları kapat
+
+Aynı oyuncu hakkındaki raporlar birleştirilir; bir oyuncu aynı kişiyi iki kez raporlayamaz. O oyuncunun kontrolü bitince raporları kendiliğinden kapanır, `reports.expire-hours` sonra da düşer. Raporlar `data/reports.yml`'de saklanır, yeniden başlatmada kaybolmaz. Ayarlar `config.yml` → `reports` altında.
+
 ## 🖥️ İstemci Tespiti
 
 AntiEscape, oyuncunun girişte bildirdiği **istemci markasını** (`vanilla`, `fabric`, `forge`, `lunarclient:…`) ve modlarının kaydettiği **eklenti kanallarını** okur. Yetkililer bunu `/control gui`'de (sağ alt köşedeki isim etiketi), `/control evidence` dosyalarında ve kontrol dökümlerinin başında görür.
@@ -316,6 +333,7 @@ public void onControlEnd(ControlEndEvent event) {
 | `ControlStartEvent` | Bir yetkili bir oyuncuyu kontrole almak üzereyken | ✅ |
 | `ControlEndEvent` | Bir kontrol bittiğinde — `getReason()`: `RELEASED`, `BANNED`, `TIME_LIMIT` veya `ESCAPED` | ❌ |
 | `PlayerFlaggedEvent` | Bir oyuncu flag'lenmek üzereyken (neden değiştirilebilir) | ✅ |
+| `PlayerReportEvent` | Bir oyuncu `/report` ile başkasını raporlarken (sebep değiştirilebilir) | ✅ |
 
 `AntiEscapeAPI` ayrıca `getController`, `getPlayersUnderControl`, `isFrozen`, `isFlagged`, `getFlagReason`, `isWhitelisted` ve `getClientBrand` metotlarını sunar. Hepsi `org.xorcun.antiescape.api` paketinde; ana thread'den çağır.
 

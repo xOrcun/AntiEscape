@@ -25,6 +25,7 @@ import org.xorcun.antiescape.integrations.AntiCheatHookManager;
 import org.xorcun.antiescape.integrations.BanIntegration;
 import org.xorcun.antiescape.transcript.TranscriptManager;
 import org.xorcun.antiescape.client.ClientInfoManager;
+import org.xorcun.antiescape.report.ReportManager;
 import org.xorcun.antiescape.util.ConfigMigrator;
 import org.bukkit.command.SimpleCommandMap;
 import org.bukkit.command.PluginCommand;
@@ -56,6 +57,7 @@ public class AntiEscape extends JavaPlugin {
     private BanIntegration banIntegration;
     private TranscriptManager transcriptManager;
     private ClientInfoManager clientInfoManager;
+    private ReportManager reportManager;
 
     // --- GETTERS & SETTERS FOR MODULAR COMMANDS --- //
     public Location getControlArea() { return controlArea; }
@@ -81,6 +83,7 @@ public class AntiEscape extends JavaPlugin {
     public BanIntegration getBanIntegration() { return banIntegration; }
     public TranscriptManager getTranscriptManager() { return transcriptManager; }
     public ClientInfoManager getClientInfoManager() { return clientInfoManager; }
+    public ReportManager getReportManager() { return reportManager; }
     // ---------------------------------------------- //
 
     public void reloadPluginSettings() {
@@ -184,6 +187,15 @@ public class AntiEscape extends JavaPlugin {
         transcriptManager = new TranscriptManager(this);
         getServer().getPluginManager().registerEvents(transcriptManager, this);
 
+        // Player reports (/report and the /control reports queue)
+        reportManager = new ReportManager(this);
+        reportManager.start();
+        getServer().getPluginManager().registerEvents(reportManager, this);
+        if (getCommand("report") != null) {
+            getCommand("report").setExecutor(reportManager);
+            getCommand("report").setTabCompleter(reportManager);
+        }
+
         // Client brand / plugin channel detection
         clientInfoManager = new ClientInfoManager(this);
         clientInfoManager.start();
@@ -234,6 +246,9 @@ public class AntiEscape extends JavaPlugin {
         }
         if (clientInfoManager != null) {
             clientInfoManager.stop();
+        }
+        if (reportManager != null) {
+            reportManager.stop();
         }
         if (banIntegration != null) {
             banIntegration.stop();

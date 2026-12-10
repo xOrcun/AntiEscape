@@ -96,6 +96,10 @@ public class WebhookFileManager {
         return webhookConfig.getBoolean("discord.events.items", false);
     }
 
+    public boolean isReportsEnabled() {
+        return webhookConfig.getBoolean("discord.events.reports", true);
+    }
+
     public boolean isSecurityEnabled() {
         return webhookConfig.getBoolean("discord.events.security", true);
     }
@@ -103,7 +107,7 @@ public class WebhookFileManager {
     // Yeni embed formatı metodları
     public String getEmbedColor(String eventType, String subType) {
         String path = "embeds." + eventType;
-        if (subType != null) {
+        if (subType != null && !subType.isEmpty()) {
             path += "." + subType;
         }
         path += ".color";
@@ -112,7 +116,7 @@ public class WebhookFileManager {
 
     public String getEmbedTitle(String eventType, String subType) {
         String path = "embeds." + eventType;
-        if (subType != null) {
+        if (subType != null && !subType.isEmpty()) {
             path += "." + subType;
         }
         path += ".title";
@@ -121,7 +125,7 @@ public class WebhookFileManager {
 
     public String getEmbedDescription(String eventType, String subType) {
         String path = "embeds." + eventType;
-        if (subType != null) {
+        if (subType != null && !subType.isEmpty()) {
             path += "." + subType;
         }
         path += ".description";
@@ -130,7 +134,7 @@ public class WebhookFileManager {
 
     public String getEmbedThumbnail(String eventType, String subType) {
         String path = "embeds." + eventType;
-        if (subType != null) {
+        if (subType != null && !subType.isEmpty()) {
             path += "." + subType;
         }
         path += ".thumbnail";
@@ -139,7 +143,7 @@ public class WebhookFileManager {
 
     public List<Map<?, ?>> getEmbedFields(String eventType, String subType) {
         String path = "embeds." + eventType;
-        if (subType != null) {
+        if (subType != null && !subType.isEmpty()) {
             path += "." + subType;
         }
         path += ".fields";
@@ -148,7 +152,7 @@ public class WebhookFileManager {
 
     public String getEmbedFooterText(String eventType, String subType) {
         String path = "embeds." + eventType;
-        if (subType != null) {
+        if (subType != null && !subType.isEmpty()) {
             path += "." + subType;
         }
         path += ".footer.text";
@@ -157,7 +161,7 @@ public class WebhookFileManager {
 
     public String getEmbedFooterIcon(String eventType, String subType) {
         String path = "embeds." + eventType;
-        if (subType != null) {
+        if (subType != null && !subType.isEmpty()) {
             path += "." + subType;
         }
         path += ".footer.icon_url";
@@ -166,7 +170,7 @@ public class WebhookFileManager {
 
     public String getEmbedContent(String eventType, String subType) {
         String path = "embeds." + eventType;
-        if (subType != null) {
+        if (subType != null && !subType.isEmpty()) {
             path += "." + subType;
         }
         path += ".content";

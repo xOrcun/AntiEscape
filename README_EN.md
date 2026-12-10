@@ -60,6 +60,7 @@ Everything is **configurable**, **multi‑language (EN/TR)**, and integrates wit
 - **Real VPN / proxy detection** — via [ip‑api.com](https://ip-api.com/) or [proxycheck.io](https://proxycheck.io/), your choice ([privacy](#-ip-lookups--privacy))
 - **Country blocking** — allow‑list or block by country code
 - **Watch flags** (`/control flag`) — mark a suspicious player; staff are alerted when they rejoin
+- **Player reports** — `/report <player> <reason>` for everyone; staff get a clickable alert and a GUI queue (`/control reports`), also posted to Discord
 - **Client detection** — see the client brand (vanilla, Fabric, Forge, Lunar…) and mod channels in `/control gui`, evidence and transcripts; optional alerts for brands/channels you list
 - **Grim & Vulcan integration** — when a player racks up anti-cheat flags, staff get a clickable **[Take into control]** alert
 - **Suspicious activity** — rapid movement / command / chat / combat detection
@@ -119,6 +120,8 @@ Main command: `/control` — aliases `/anti`, `/antiescape`, `/ae` (and `/kontro
 | `/control evidence <player>` | Save a state snapshot to file |
 | `/control ask <player> [number]` | Send a preset interrogation question |
 | `/control transfer <staff>` | Transfer your session to another staff |
+| `/control reports` | Queue of open player reports (GUI) |
+| `/report <player> <reason>` | **Players:** report someone to staff (alias `/aereport`) |
 
 ### Records
 | Command | Description |
@@ -154,6 +157,7 @@ Main command: `/control` — aliases `/anti`, `/antiescape`, `/ae` (and `/kontro
 | `antiescape.chat` | Access to control chat |
 | `antiescape.update.notify` | Update notifications on join |
 | `antiescape.bypass.cooldown` | Bypass the control command cooldown |
+| `antiescape.report` | Use `/report` (everyone by default) |
 
 ---
 
@@ -167,6 +171,7 @@ Main command: `/control` — aliases `/anti`, `/antiescape`, `/ae` (and `/kontro
 | `%antiescape_suspicious%` | Suspicious activity count |
 | `%antiescape_escape_attempts%` | Escape attempts during control |
 | `%antiescape_client%` | Client brand the player reported (e.g. `vanilla`, `fabric`) |
+| `%antiescape_open_reports%` | Number of open player reports |
 
 ---
 
@@ -275,6 +280,18 @@ No extra setup: anti-cheats that aren't installed are skipped, and the console s
 
 ---
 
+## 📣 Player Reports
+
+Players report suspects with `/report <player> <reason>` (or `/aereport` if another plugin already owns `/report`). Staff with `reports.notify-permission` get a clickable **[Take into control] [Teleport]** alert, and the report is posted to Discord if `discord.events.reports` is on in `webhook.yml`.
+
+`/control reports` opens the queue: one head per reported player, most reported first, with the reasons and who reported them.
+
+- **Left click:** take into control
+- **Right click:** teleport
+- **Shift click:** close the reports
+
+Several reports about the same player are merged, and one player can't report the same person twice. Reports close by themselves when a control on that player ends, and expire after `reports.expire-hours`. They are kept in `data/reports.yml` across restarts. Settings are under `reports` in `config.yml`.
+
 ## 🖥️ Client Detection
 
 AntiEscape reads the **client brand** a player reports when joining (`vanilla`, `fabric`, `forge`, `lunarclient:…`) and the **plugin channels** their mods register. Staff see this in `/control gui` (the name tag in the bottom-right corner), in `/control evidence` files and at the top of control transcripts.
@@ -316,6 +333,7 @@ public void onControlEnd(ControlEndEvent event) {
 | `ControlStartEvent` | A staff member is about to put a player under control | ✅ |
 | `ControlEndEvent` | A control ended — `getReason()`: `RELEASED`, `BANNED`, `TIME_LIMIT` or `ESCAPED` | ❌ |
 | `PlayerFlaggedEvent` | A player is about to be flagged (the reason can be changed) | ✅ |
+| `PlayerReportEvent` | A player is reporting another with `/report` (the reason can be changed) | ✅ |
 
 `AntiEscapeAPI` also has `getController`, `getPlayersUnderControl`, `isFrozen`, `isFlagged`, `getFlagReason`, `isWhitelisted` and `getClientBrand`. Everything lives in the `org.xorcun.antiescape.api` package; call it from the main thread.
 

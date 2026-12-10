@@ -181,6 +181,32 @@ gui-client-more: "&8... and %count% more"
 gui-client-note: "&8Reported by the client; it can be faked."
 transcript-client: "Client: %brand% | Channels: %channels%"
 
+# Player reports
+report-usage: "&cUsage: /%label% <player> <reason>"
+report-disabled: "&cReports are disabled on this server."
+report-self: "&cYou cannot report yourself!"
+report-reason-short: "&cPlease give a reason of at least %min% characters."
+report-cooldown: "&cPlease wait %seconds%s before reporting again."
+report-duplicate: "&eYou have already reported %player%. Staff will look into it."
+report-sent: "&aThanks! Your report about %player% was sent to staff."
+report-alert: "&6[Report] &e%reporter% &7reported &e%player% &7(&f%count%&7): &f%reason%"
+report-resolved: "&aClosed the reports about %player%."
+reports-gui-title: "&8Reports (%count%) %page%/%pages%"
+reports-gui-name: "&e%player%"
+reports-gui-count: "&7Reports: &c%count%"
+reports-gui-online: "&aOnline"
+reports-gui-offline: "&8Offline"
+reports-gui-under-control: "&6Under control"
+reports-gui-last: "&7Last report: &f%ago% ago"
+reports-gui-entry: "&7- &f%reporter%&7: %reason% &8(%ago% ago)"
+reports-gui-more: "&8... and %count% more"
+reports-gui-left: "&eLeft click &7- take into control"
+reports-gui-right: "&eRight click &7- teleport"
+reports-gui-shift: "&eShift click &7- close the reports"
+reports-gui-prev: "&ePrevious page"
+reports-gui-next: "&eNext page"
+reports-empty: "&aNo open reports"
+
 # Inventory View GUI
 gui-usage: "&cUsage: /%main_command% gui <player>"
 gui-title: "&8Inventory: %player%"
@@ -322,6 +348,7 @@ commands-help:
   - "&e/%main_command% ask <player> [number] &7- Send a predefined question"
   - "&e/%main_command% evidence <player> &7- Save a snapshot of the player's state"
   - "&e/%main_command% transfer <staff> &7- Transfer your control session to another staff"
+  - "&e/%main_command% reports &7- Open the queue of player reports"
 
 logs-help:
   - "&8&m----------&r &8[ &eLog Management Commands &8] &8&m----------&r"
@@ -392,6 +419,7 @@ command-aliases:
   version: ["version", "ver"]
   violations: ["violations", "violation"]
   whitelist: ["whitelist", "wl", "safe"]
+  reports: ["reports", "report"]
 
 # Main Command Aliases
 main-command-aliases: ["control", "anti", "ae"]

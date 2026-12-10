@@ -15,3 +15,12 @@ commands:
     description: The main command for AntiEscape is /control
     usage: /control help
     aliases: [anti, antiescape, ae]
+  report:
+    description: Report a player to staff
+    usage: /report <player> <reason>
+    aliases: [aereport]
+    permission: antiescape.report
+permissions:
+  antiescape.report:
+    description: Lets the player use /report
+    default: true

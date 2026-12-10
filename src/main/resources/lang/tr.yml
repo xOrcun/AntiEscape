@@ -181,6 +181,32 @@ gui-client-more: "&8... ve %count% tane daha"
 gui-client-note: "&8İstemcinin kendi bildirdiği bilgidir, sahte olabilir."
 transcript-client: "İstemci: %brand% | Kanallar: %channels%"
 
+# Oyuncu raporları
+report-usage: "&cKullanım: /%label% <oyuncu> <sebep>"
+report-disabled: "&cBu sunucuda raporlar kapalı."
+report-self: "&cKendini raporlayamazsın!"
+report-reason-short: "&cLütfen en az %min% karakterlik bir sebep yaz."
+report-cooldown: "&cTekrar raporlamak için %seconds% sn beklemelisin."
+report-duplicate: "&e%player% oyuncusunu zaten raporladın. Yetkililer ilgilenecek."
+report-sent: "&aTeşekkürler! %player% hakkındaki raporun yetkililere iletildi."
+report-alert: "&6[Rapor] &e%reporter% &7oyuncusu &e%player% &7oyuncusunu raporladı (&f%count%&7): &f%reason%"
+report-resolved: "&a%player% hakkındaki raporlar kapatıldı."
+reports-gui-title: "&8Raporlar (%count%) %page%/%pages%"
+reports-gui-name: "&e%player%"
+reports-gui-count: "&7Rapor sayısı: &c%count%"
+reports-gui-online: "&aÇevrimiçi"
+reports-gui-offline: "&8Çevrimdışı"
+reports-gui-under-control: "&6Kontrolde"
+reports-gui-last: "&7Son rapor: &f%ago% önce"
+reports-gui-entry: "&7- &f%reporter%&7: %reason% &8(%ago% önce)"
+reports-gui-more: "&8... ve %count% tane daha"
+reports-gui-left: "&eSol tık &7- kontrole al"
+reports-gui-right: "&eSağ tık &7- ışınlan"
+reports-gui-shift: "&eShift + tık &7- raporları kapat"
+reports-gui-prev: "&eÖnceki sayfa"
+reports-gui-next: "&eSonraki sayfa"
+reports-empty: "&aAçık rapor yok"
+
 # Envanter Görüntüleme GUI
 gui-usage: "&cKullanım: /%main_command% gui <oyuncu>"
 gui-title: "&8Envanter: %player%"
@@ -322,6 +348,7 @@ commands-help:
   - "&e/%main_command% ask <oyuncu> [numara] &7- Hazır bir soru gönder"
   - "&e/%main_command% evidence <oyuncu> &7- Oyuncunun durumunun anlık kaydını al"
   - "&e/%main_command% transfer <yetkili> &7- Kontrol oturumunu başka yetkiliye devret"
+  - "&e/%main_command% raporlar &7- Oyuncu raporları kuyruğunu aç"
 
 whitelist-help:
   - "&8&m----------&r &8[ &eWhitelist Komutları &8] &8&m----------&r"
@@ -392,6 +419,7 @@ command-aliases:
   version: ["surum", "versiyon", "version"]
   violations: ["ihlal", "ihlaller", "violations"]
   whitelist: ["beyazliste", "guvenli", "wl", "whitelist"]
+  reports: ["raporlar", "rapor", "reports"]
 
 # Main Command Aliases
 main-command-aliases: ["kontrol"]

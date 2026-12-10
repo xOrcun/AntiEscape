@@ -253,6 +253,17 @@ client-detection:
     suspicious-channels: [] # Text to look for in channel names, e.g. ["wurst:"] (case-insensitive)
     auto-flag: false # Also put matching players on the watch list (/control flag)
 
+# Player Reports
+# Players use /report <player> <reason> (alias /aereport); staff get a clickable alert and
+# see every open report in /control reports. Reports are stored in data/reports.yml.
+reports:
+    enabled: true # Allow /report (true/false)
+    cooldown: 60 # Seconds a player must wait between two reports (staff aren't limited)
+    min-reason-length: 3 # Shortest reason accepted
+    expire-hours: 24 # Close reports nobody has added to for this many hours (0 = never)
+    notify-permission: "antiescape.general" # Who gets report alerts and can open /control reports
+    auto-resolve-on-control: true # Close a player's reports when a control on them ends
+
 # Permission Settings
 permissions:
     general: antiescape.general

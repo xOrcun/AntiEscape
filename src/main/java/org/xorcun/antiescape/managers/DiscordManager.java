@@ -510,6 +510,38 @@ public class DiscordManager {
         });
     }
 
+    /** A player report from /report. Player-written text, so mentions are disabled. */
+    @SuppressWarnings("unchecked")
+    public void sendReport(String targetName, String reporterName, String reason, int count) {
+        if (!isDiscordEnabled() || !webhookFileManager.isReportsEnabled()) return;
+
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            JSONObject payload = new JSONObject();
+            if (!webhookFileManager.getBotName().isEmpty()) {
+                payload.put("username", webhookFileManager.getBotName());
+            }
+            if (!webhookFileManager.getBotAvatar().isEmpty()) {
+                payload.put("avatar_url", webhookFileManager.getBotAvatar());
+            }
+            JSONObject allowedMentions = new JSONObject();
+            allowedMentions.put("parse", new JSONArray());
+            payload.put("allowed_mentions", allowedMentions);
+
+            // reason last, so text a player typed can't fill in the other placeholders
+            JSONObject embed = createEmbed("reports", null,
+                "%player%", targetName,
+                "%reporter%", reporterName,
+                "%count%", String.valueOf(count),
+                "%reason%", reason);
+
+            JSONArray embeds = new JSONArray();
+            embeds.add(embed);
+            payload.put("embeds", embeds);
+
+            sendWebhookInternal(payload);
+        });
+    }
+
     // Test webhook'u
     @SuppressWarnings("unchecked")
     public void sendTestMessage() {
