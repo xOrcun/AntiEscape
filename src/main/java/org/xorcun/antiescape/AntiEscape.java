@@ -21,6 +21,7 @@ import org.xorcun.antiescape.UpdateSystem.JoinEvent;
 import org.xorcun.antiescape.UpdateSystem.UpdateChecker;
 import org.xorcun.antiescape.commands.CommandManager;
 import org.xorcun.antiescape.listeners.ControlListener;
+import org.xorcun.antiescape.integrations.AntiCheatHookManager;
 import org.xorcun.antiescape.util.ConfigMigrator;
 import org.bukkit.command.SimpleCommandMap;
 import org.bukkit.command.PluginCommand;
@@ -48,6 +49,7 @@ public class AntiEscape extends JavaPlugin {
     private UpdateChecker updateChecker;
     private MStats mStats;
     private BungeeManager bungeeManager;
+    private AntiCheatHookManager antiCheatHookManager;
 
     // --- GETTERS & SETTERS FOR MODULAR COMMANDS --- //
     public Location getControlArea() { return controlArea; }
@@ -80,6 +82,10 @@ public class AntiEscape extends JavaPlugin {
         if (logManager != null) logManager.reloadConfig();
         if (discordManager != null) discordManager.reloadWebhookFile();
         if (messageFileManager != null) messageFileManager.loadLangFile();
+        if (antiCheatHookManager != null) {
+            antiCheatHookManager.stop();
+            antiCheatHookManager.start();
+        }
     }
 
     public void debug(String message) {
@@ -157,6 +163,10 @@ public class AntiEscape extends JavaPlugin {
             Bukkit.getConsoleSender().sendMessage("§8[§eAntiEscape§8] §aPlaceholderAPI found, placeholders registered!");
         }
 
+        // Grim / Vulcan flag alerts (skipped for anti-cheats that aren't installed)
+        antiCheatHookManager = new AntiCheatHookManager(this);
+        antiCheatHookManager.start();
+
         // Optional BungeeCord/Velocity cross-server staff alerts
         if (getConfig().getBoolean("bungeecord.enabled", false)) {
             bungeeManager = new BungeeManager(this);
@@ -187,6 +197,9 @@ public class AntiEscape extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (antiCheatHookManager != null) {
+            antiCheatHookManager.stop();
+        }
         if (mStats != null) {
             mStats.shutdown();
             mStats = null;

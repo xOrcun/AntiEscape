@@ -59,6 +59,7 @@ Her şey **yapılandırılabilir**, **çift dilli (TR/EN)** ve **Discord, Placeh
 - **Gerçek VPN / proxy tespiti** — [ip‑api.com](https://ip-api.com/) veya [proxycheck.io](https://proxycheck.io/), seçim senin (gizlilik notu aşağıda)
 - **Ülke engelleme** — ülke koduna göre izin listesi veya engelleme
 - **İzleme işaretleri** (`/control flag`) — şüpheli oyuncuyu işaretle; tekrar girince yetkililer uyarılır
+- **Grim & Vulcan entegrasyonu** — bir oyuncu çok sayıda anti-cheat uyarısı aldığında yetkililere tıklanabilir **[Kontrole Al]** uyarısı gider
 - **Şüpheli aktivite** — hızlı hareket / komut / sohbet / savaş tespiti
 - **Kademeli oto‑ban** — tekrar eden ihlallerde ban süresi giderek artar
 - **Whitelist** — güvenilir oyuncular güvenlik kontrollerini atlar
@@ -239,6 +240,33 @@ advanced-security:
 ```
 
 Sunucunun bir gizlilik politikası varsa, oyuncu IP'lerinin bu serviste kontrol edildiğini belirt.
+
+---
+
+## 🛡️ Anti-Cheat Entegrasyonu
+
+AntiEscape anti-cheat'inle **birlikte** çalışır: anti-cheat şüpheliyi yakalar, AntiEscape sorgular. Sunucunda [Grim](https://grim.ac) veya Vulcan varsa AntiEscape onların uyarılarını sayar; bir oyuncu kısa sürede çok uyarı alırsa yetkililer şunu görür:
+
+```
+⚠ Steve 60 sn içinde 12 anti-cheat uyarısı aldı (Grim: Timer ×7, Reach ×5)
+[Kontrole Al]  [Işınlan]
+```
+
+```yaml
+anticheat-hooks:
+    enabled: true
+    providers:
+        grim: true
+        vulcan: true
+    threshold: 10          # bu kadar uyarı...
+    time-window: 60        # ...bu kadar saniye içinde gelirse
+    alert-cooldown: 300    # aynı oyuncu için en fazla 5 dakikada bir uyarı
+    auto-flag: true        # oyuncuyu izleme listesine de ekle (/control flag)
+    alert-permission: "antiescape.general"
+    ignored-checks: []     # ör. ["BadPacketsN"]
+```
+
+Ekstra kurulum gerekmez: kurulu olmayan anti-cheat'ler atlanır, hangilerine bağlanıldığı konsolda yazar. Zaten kontrolde ya da whitelist'te olan oyuncular uyarı tetiklemez.
 
 ---
 

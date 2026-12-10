@@ -149,6 +149,14 @@ flag-list:
   - "&8&m----------&r &8[ &eİşaretli Oyuncular &8] &8&m----------&r"
   - "&7Toplam: &f%count%"
 
+# Anti-cheat uyarıları (Grim / Vulcan)
+anticheat-alert: "&c⚠ &f%player% &f%seconds% sn &7içinde &c%count% &7anti-cheat uyarısı aldı &8(&7%checks%&8)"
+anticheat-alert-take: "&a&l[Kontrole Al]"
+anticheat-alert-take-hover: "&f/control take %player% &7komutunu çalıştırmak için tıkla"
+anticheat-alert-teleport: "&e&l[Işınlan]"
+anticheat-alert-teleport-hover: "&f%player% &7oyuncusunun yanına ışınlanmak için tıkla"
+anticheat-auto-flag-reason: "Anti-cheat: %checks% (%count% uyarı)"
+
 # Envanter Görüntüleme GUI
 gui-usage: "&cKullanım: /%main_command% gui <oyuncu>"
 gui-title: "&8Envanter: %player%"

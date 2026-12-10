@@ -218,6 +218,22 @@ advanced-security:
         log-ip-changes: true # Log IP address changes (true/false)
         security-file: "logs/security.log" # Security log file path
 
+# Anti-Cheat Integration
+# Listens to Grim and Vulcan flags. When a player gets `threshold` flags within `time-window`
+# seconds, staff get a clickable [Take into control] / [Teleport] alert in chat.
+# Anti-cheats that aren't installed are skipped automatically.
+anticheat-hooks:
+    enabled: true # Enable anti-cheat alerts (true/false)
+    providers:
+        grim: true # GrimAC (https://grim.ac)
+        vulcan: true # Vulcan
+    threshold: 10 # Flags needed to alert staff...
+    time-window: 60 # ...within this many seconds
+    alert-cooldown: 300 # Minimum seconds between two alerts about the same player
+    auto-flag: true # Also put the player on the watch list (/control flag) when alerted
+    alert-permission: "antiescape.general" # Who receives the alerts
+    ignored-checks: [] # Check names to ignore, e.g. ["BadPacketsN", "Timer"] (case-insensitive)
+
 # Permission Settings
 permissions:
     general: antiescape.general

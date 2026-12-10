@@ -59,6 +59,7 @@ Everything is **configurable**, **multi‑language (EN/TR)**, and integrates wit
 - **Real VPN / proxy detection** — via [ip‑api.com](https://ip-api.com/) or [proxycheck.io](https://proxycheck.io/), your choice ([privacy](#-ip-lookups--privacy))
 - **Country blocking** — allow‑list or block by country code
 - **Watch flags** (`/control flag`) — mark a suspicious player; staff are alerted when they rejoin
+- **Grim & Vulcan integration** — when a player racks up anti-cheat flags, staff get a clickable **[Take into control]** alert
 - **Suspicious activity** — rapid movement / command / chat / combat detection
 - **Auto‑ban with escalation** — repeat offenders get progressively longer bans
 - **Whitelist** — trusted players bypass security checks
@@ -239,6 +240,33 @@ advanced-security:
 ```
 
 If your server has a privacy policy, mention that player IPs are checked with this service.
+
+---
+
+## 🛡️ Anti-Cheat Integration
+
+AntiEscape works **alongside** your anti-cheat: the anti-cheat catches suspects, AntiEscape interrogates them. With [Grim](https://grim.ac) or Vulcan installed, AntiEscape counts their flags; when a player gets too many in a short time, staff see:
+
+```
+⚠ Steve got 12 anti-cheat flags in 60s (Grim: Timer ×7, Reach ×5)
+[Take into control]  [Teleport]
+```
+
+```yaml
+anticheat-hooks:
+    enabled: true
+    providers:
+        grim: true
+        vulcan: true
+    threshold: 10          # flags...
+    time-window: 60        # ...within this many seconds
+    alert-cooldown: 300    # at most one alert per player per 5 minutes
+    auto-flag: true        # also add them to the watch list (/control flag)
+    alert-permission: "antiescape.general"
+    ignored-checks: []     # e.g. ["BadPacketsN"]
+```
+
+No extra setup: anti-cheats that aren't installed are skipped, and the console says which ones were hooked. Players already under control or on the whitelist never trigger alerts.
 
 ---
 

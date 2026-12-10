@@ -149,6 +149,14 @@ flag-list:
   - "&8&m----------&r &8[ &eFlagged Players &8] &8&m----------&r"
   - "&7Total: &f%count%"
 
+# Anti-cheat alerts (Grim / Vulcan)
+anticheat-alert: "&c⚠ &f%player% &7got &c%count% &7anti-cheat flags in &f%seconds%s &8(&7%checks%&8)"
+anticheat-alert-take: "&a&l[Take into control]"
+anticheat-alert-take-hover: "&7Click to run &f/control take %player%"
+anticheat-alert-teleport: "&e&l[Teleport]"
+anticheat-alert-teleport-hover: "&7Click to teleport to &f%player%"
+anticheat-auto-flag-reason: "Anti-cheat: %checks% (%count% flags)"
+
 # Inventory View GUI
 gui-usage: "&cUsage: /%main_command% gui <player>"
 gui-title: "&8Inventory: %player%"
